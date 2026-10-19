@@ -1,0 +1,383 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#142d24">
+    <meta name="description" content="Secure administrator login for MPIKAS.">
+
+    <title>Admin Login | MPIKAS</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        :root {
+            color-scheme: light;
+            --primary: #142d24;
+            --primary-hover: #204b38;
+            --text: #202938;
+            --muted: #687386;
+            --border: #ccd4df;
+            --background: #f4f6fa;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            min-height: 100dvh;
+            display: grid;
+            place-items: center;
+            padding: 24px 16px;
+            font-family: Arial, Helvetica, sans-serif;
+            background: var(--background);
+            color: var(--text);
+        }
+
+        .login-card {
+            width: 100%;
+            max-width: 430px;
+            padding: clamp(22px, 5vw, 36px);
+            background: #fff;
+            border: 1px solid #e5e9f0;
+            border-radius: 16px;
+            box-shadow: 0 10px 35px rgba(20, 35, 50, 0.08);
+        }
+
+        .brand {
+            margin-bottom: 28px;
+        }
+
+        h1 {
+            margin: 0 0 10px;
+            color: var(--primary);
+            font-size: clamp(24px, 5vw, 30px);
+            line-height: 1.25;
+            overflow-wrap: anywhere;
+        }
+
+        .subtitle {
+            margin: 0;
+            color: var(--muted);
+            font-size: 15px;
+            line-height: 1.6;
+        }
+
+        .message {
+            margin: 16px 0;
+            padding: 13px 14px;
+            border-radius: 8px;
+            font-size: 14px;
+            line-height: 1.5;
+            overflow-wrap: anywhere;
+        }
+
+        .error {
+            color: #922b2b;
+            background: #fde7e7;
+            border: 1px solid #f5caca;
+        }
+
+        .locked {
+            color: #805000;
+            background: #fff0d5;
+            border: 1px solid #f0d7a7;
+        }
+
+        .success {
+            color: #205a3c;
+            background: #e7f6ec;
+            border: 1px solid #c4e7d0;
+        }
+
+        .field {
+            margin-top: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        input {
+            display: block;
+            width: 100%;
+            min-width: 0;
+            min-height: 48px;
+            padding: 12px 14px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            background: #fff;
+            color: var(--text);
+            font: inherit;
+            font-size: 16px;
+        }
+
+        input:focus-visible,
+        button:focus-visible,
+        a:focus-visible {
+            outline: 3px solid #a9d7bb;
+            outline-offset: 3px;
+        }
+
+        input:focus {
+            border-color: #477b60;
+        }
+
+        .password-wrapper {
+            position: relative;
+            width: 100%;
+        }
+
+        .password-wrapper input {
+            padding-right: 76px;
+        }
+
+        .show-password {
+            position: absolute;
+            top: 50%;
+            right: 8px;
+            transform: translateY(-50%);
+            width: auto;
+            min-height: 36px;
+            margin: 0;
+            padding: 7px 9px;
+            border: 0;
+            border-radius: 6px;
+            background: transparent;
+            color: #245c43;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .show-password:hover {
+            background: #edf5ef;
+        }
+
+        .submit-button {
+            display: block;
+            width: 100%;
+            min-height: 49px;
+            margin-top: 26px;
+            padding: 13px 16px;
+            border: 0;
+            border-radius: 8px;
+            background: var(--primary);
+            color: #fff;
+            font: inherit;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background 0.2s ease;
+        }
+
+        .submit-button:hover {
+            background: var(--primary-hover);
+        }
+
+        .links {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 15px;
+            margin-top: 25px;
+            padding-top: 21px;
+            border-top: 1px solid #edf0f4;
+        }
+
+        a {
+            color: #245c43;
+            font-size: 14px;
+            line-height: 1.5;
+            overflow-wrap: anywhere;
+        }
+
+        a:hover {
+            color: #142d24;
+        }
+
+        .footer {
+            margin: 24px 0 0;
+            color: #7b8492;
+            font-size: 12px;
+            line-height: 1.5;
+            text-align: center;
+        }
+
+        /* Tablets */
+        @media (min-width: 600px) {
+            body {
+                padding: 32px 24px;
+            }
+
+            .login-card {
+                border-radius: 18px;
+            }
+        }
+
+        /* Small mobile phones */
+        @media (max-width: 360px) {
+            body {
+                padding: 14px 10px;
+            }
+
+            .login-card {
+                padding: 22px 17px;
+                border-radius: 12px;
+            }
+
+            .subtitle {
+                font-size: 14px;
+            }
+
+            input {
+                padding-left: 10px;
+                padding-right: 10px;
+            }
+
+            .password-wrapper input {
+                padding-right: 70px;
+            }
+
+            .show-password {
+                right: 4px;
+                padding: 7px;
+            }
+        }
+
+        /* Reduce animation for accessibility */
+        @media (prefers-reduced-motion: reduce) {
+            *,
+            *::before,
+            *::after {
+                scroll-behavior: auto !important;
+                transition: none !important;
+            }
+        }
+    </style>
+</head>
+
+<body>
+<main class="login-card">
+    <header class="brand">
+        <h1>MPIKAS Admin</h1>
+        <p class="subtitle">
+            Sign in to the donation management portal.
+        </p>
+    </header>
+
+    <div th:if="${param.error}"
+         class="message error"
+         role="alert">
+        Login failed. Check your username and password.
+    </div>
+
+    <div th:if="${param.locked}"
+         class="message locked"
+         role="alert">
+        Too many failed login attempts.
+        Please wait 15 minutes before trying again.
+    </div>
+
+    <div th:if="${param.ipLocked}"
+         class="message locked"
+         role="alert">
+        Too many login attempts from your network.
+        Please wait 15 minutes before trying again.
+    </div>
+
+    <div th:if="${param.logout}"
+         class="message success"
+         role="status">
+        You have been logged out successfully.
+    </div>
+
+    <form th:action="@{/login}" method="post">
+        <div class="field">
+            <label for="username">Username</label>
+            <input
+                    id="username"
+                    name="username"
+                    type="text"
+                    autocomplete="username"
+                    autocapitalize="none"
+                    spellcheck="false"
+                    required
+                    autofocus>
+        </div>
+
+        <div class="field">
+            <label for="password">Password</label>
+
+            <div class="password-wrapper">
+                <input
+                        id="password"
+                        name="password"
+                        type="password"
+                        autocomplete="current-password"
+                        required
+                        aria-describedby="password-toggle-help">
+
+                <button
+                        type="button"
+                        id="togglePassword"
+                        class="show-password"
+                        aria-controls="password"
+                        aria-pressed="false">
+                    Show
+                </button>
+            </div>
+
+            <span id="password-toggle-help"
+                  hidden>
+                Toggle password visibility.
+            </span>
+        </div>
+
+        <button type="submit" class="submit-button">
+            Sign In
+        </button>
+    </form>
+
+    <nav class="links" aria-label="Account recovery">
+        <a th:href="@{/forgot-username}">
+            Forgot username?
+        </a>
+
+        <a th:href="@{/forgot-password}">
+            Forgot password?
+        </a>
+
+        <a th:href="@{/}">
+            Return to website
+        </a>
+    </nav>
+
+    <p class="footer">
+        Authorized administrators only.
+    </p>
+</main>
+
+<script>
+    (() => {
+        const passwordInput = document.getElementById("password");
+        const toggleButton = document.getElementById("togglePassword");
+
+        toggleButton.addEventListener("click", () => {
+            const showPassword = passwordInput.type === "password";
+
+            passwordInput.type = showPassword ? "text" : "password";
+            toggleButton.textContent = showPassword ? "Hide" : "Show";
+            toggleButton.setAttribute(
+                "aria-pressed",
+                String(showPassword)
+            );
+        });
+    })();
+</script>
+</body>
+</html>

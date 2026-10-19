@@ -1,0 +1,1062 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#183c32">
+    <title>Media Management | Admin</title>
+
+    <style>
+        :root {
+            --primary: #183c32;
+            --primary-hover: #245646;
+            --primary-light: #e8f1ed;
+            --background: #f5f7f6;
+            --text: #202923;
+            --muted: #66736b;
+            --border: #dfe6e1;
+            --white: #ffffff;
+            --danger: #b42318;
+            --danger-light: #fff0ee;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+            scroll-padding-top: 20px;
+        }
+
+        body {
+            margin: 0;
+            background: var(--background);
+            color: var(--text);
+            font-family: Arial, Helvetica, sans-serif;
+            line-height: 1.5;
+        }
+
+        a, button, input, select, textarea {
+            font: inherit;
+        }
+
+        a:focus-visible,
+        button:focus-visible,
+        input:focus-visible,
+        select:focus-visible,
+        textarea:focus-visible {
+            outline: 3px solid #8bbda5;
+            outline-offset: 3px;
+        }
+
+        /* Header and responsive navigation */
+        .site-header {
+            background: var(--primary);
+            color: var(--white);
+            padding: 16px 5%;
+        }
+
+        .header-inner {
+            max-width: 1400px;
+            margin: auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .brand {
+            color: var(--white);
+            text-decoration: none;
+            font-size: 20px;
+            font-weight: 800;
+            letter-spacing: 0.2px;
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .nav-links a {
+            color: var(--white);
+            text-decoration: none;
+            padding: 10px 13px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        .nav-links a:hover {
+            background: rgba(255, 255, 255, 0.13);
+        }
+
+        .menu-toggle {
+            display: none;
+            align-items: center;
+            justify-content: center;
+            min-width: 44px;
+            min-height: 44px;
+            padding: 8px 12px;
+            background: transparent;
+            border: 1px solid rgba(255,255,255,0.45);
+            color: white;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 22px;
+        }
+
+        main {
+            width: min(1200px, 92%);
+            margin: 30px auto;
+            min-height: 60vh;
+        }
+
+        .page-heading {
+            margin-bottom: 24px;
+        }
+
+        .page-heading h1 {
+            margin: 0 0 6px;
+            font-size: clamp(24px, 3vw, 32px);
+        }
+
+        .page-heading p {
+            margin: 0;
+            color: var(--muted);
+        }
+
+        .panel {
+            background: var(--white);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 24px;
+            margin-bottom: 24px;
+            box-shadow: 0 5px 18px rgba(20, 45, 32, 0.04);
+        }
+
+        h2 {
+            margin: 0 0 10px;
+            font-size: 21px;
+        }
+
+        .intro {
+            color: var(--muted);
+            margin: 0 0 22px;
+            line-height: 1.6;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 18px;
+        }
+
+        .field {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            min-width: 0;
+        }
+
+        .full-width {
+            grid-column: 1 / -1;
+        }
+
+        label {
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        input,
+        select,
+        textarea {
+            width: 100%;
+            min-width: 0;
+            padding: 12px;
+            border: 1px solid #cbd6ce;
+            border-radius: 8px;
+            background: white;
+            color: var(--text);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        input[type="file"] {
+            padding: 10px;
+        }
+
+        input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            accent-color: var(--primary);
+        }
+
+        .hint {
+            color: var(--muted);
+            font-size: 12px;
+            line-height: 1.5;
+            overflow-wrap: anywhere;
+        }
+
+        .checkbox-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 600;
+        }
+
+        .button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 44px;
+            padding: 12px 18px;
+            border: none;
+            border-radius: 8px;
+            background: var(--primary);
+            color: white;
+            text-decoration: none;
+            text-align: center;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background 0.2s ease;
+        }
+
+        .button:hover {
+            background: var(--primary-hover);
+        }
+
+        .button-danger {
+            background: var(--danger);
+        }
+
+        .button-danger:hover {
+            background: #8f1c13;
+        }
+
+        .message {
+            border-radius: 8px;
+            padding: 13px 16px;
+            margin-bottom: 18px;
+            line-height: 1.5;
+            overflow-wrap: anywhere;
+        }
+
+        .success {
+            color: #155c35;
+            background: #e6f5eb;
+            border: 1px solid #bce4c9;
+        }
+
+        .error {
+            color: #8b2424;
+            background: #fff0f0;
+            border: 1px solid #f0c7c7;
+        }
+
+        .section-heading {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .media-count {
+            display: inline-block;
+            background: var(--primary-light);
+            color: var(--primary);
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+
+        .upload-progress {
+            display: none;
+            margin-top: 14px;
+            padding: 14px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            background: #f7f9f7;
+        }
+
+        .upload-progress.active { display: block; }
+
+        .upload-progress-top {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 8px;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .upload-progress-track {
+            width: 100%;
+            height: 12px;
+            overflow: hidden;
+            border-radius: 999px;
+            background: #e3e9e5;
+        }
+
+        .upload-progress-bar {
+            width: 0%;
+            height: 100%;
+            border-radius: inherit;
+            background: var(--primary);
+            transition: width 0.15s linear;
+        }
+
+        .upload-progress-message {
+            margin: 8px 0 0;
+            color: var(--muted);
+            font-size: 12px;
+            overflow-wrap: anywhere;
+        }
+
+        /* Desktop/tablet media table */
+        .table-wrap {
+            width: 100%;
+            overflow-x: auto;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        table {
+            width: 100%;
+            min-width: 760px;
+            border-collapse: collapse;
+            font-size: 14px;
+        }
+
+        th, td {
+            padding: 14px 12px;
+            border-bottom: 1px solid var(--border);
+            text-align: left;
+            vertical-align: top;
+        }
+
+        th {
+            background: #f7f9f7;
+            color: var(--muted);
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            white-space: nowrap;
+        }
+
+        tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        tbody tr:hover {
+            background: #fbfcfb;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 5px 9px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .published {
+            background: #e3f5e9;
+            color: #17663a;
+        }
+
+        .unpublished {
+            background: #fff1d6;
+            color: #825600;
+        }
+
+        .media-link {
+            color: var(--primary);
+            font-weight: 700;
+            overflow-wrap: anywhere;
+        }
+
+        .actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .actions .button {
+            min-height: 38px;
+            padding: 9px 12px;
+        }
+
+        .delete-form {
+            margin: 0;
+        }
+
+        .empty {
+            color: var(--muted);
+            text-align: center;
+            padding: 28px 12px;
+        }
+
+        /* Mobile media cards */
+        .mobile-media-list {
+            display: none;
+        }
+
+        .media-card {
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 16px;
+            margin-top: 12px;
+            background: white;
+            min-width: 0;
+        }
+
+        .media-card h3 {
+            margin: 0 0 8px;
+            font-size: 17px;
+            overflow-wrap: anywhere;
+        }
+
+        .media-card p {
+            margin: 8px 0;
+            overflow-wrap: anywhere;
+        }
+
+        .media-card .card-label {
+            color: var(--muted);
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .card-actions {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 16px;
+        }
+
+        .card-actions .button {
+            width: 100%;
+        }
+
+        footer {
+            text-align: center;
+            color: var(--muted);
+            padding: 24px 16px;
+            font-size: 13px;
+        }
+
+        /* Tablet and small laptop */
+        @media (max-width: 900px) {
+            .site-header {
+                padding: 14px 4%;
+            }
+
+            main {
+                width: 94%;
+                margin: 24px auto;
+            }
+
+            .panel {
+                padding: 20px;
+            }
+
+            .nav-links {
+                gap: 4px;
+            }
+
+            .nav-links a {
+                padding: 9px 10px;
+            }
+        }
+
+        /* Mobile navigation and layout */
+        @media (max-width: 680px) {
+            .header-inner {
+                flex-wrap: wrap;
+                gap: 12px;
+            }
+
+            .brand {
+                font-size: 18px;
+            }
+
+            .menu-toggle {
+                display: inline-flex;
+                margin-left: auto;
+            }
+
+            .nav-links {
+                display: none;
+                width: 100%;
+                flex-direction: column;
+                align-items: stretch;
+                gap: 4px;
+                padding-top: 8px;
+                border-top: 1px solid rgba(255,255,255,0.2);
+            }
+
+            .nav-links.open {
+                display: flex;
+            }
+
+            .nav-links a {
+                display: block;
+                padding: 12px;
+            }
+
+            main {
+                width: 94%;
+                margin: 20px auto;
+            }
+
+            .page-heading {
+                margin-bottom: 18px;
+            }
+
+            .panel {
+                padding: 16px;
+                border-radius: 12px;
+                margin-bottom: 18px;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+                gap: 16px;
+            }
+
+            .full-width {
+                grid-column: auto;
+            }
+
+            .field .button {
+                width: 100%;
+            }
+
+            .table-wrap {
+                display: none;
+            }
+
+            .mobile-media-list {
+                display: block;
+            }
+
+            .card-actions {
+                grid-template-columns: 1fr;
+            }
+
+            .section-heading {
+                align-items: center;
+            }
+        }
+
+        /* Very narrow phones */
+        @media (max-width: 360px) {
+            .brand {
+                font-size: 16px;
+            }
+
+            .panel {
+                padding: 13px;
+            }
+
+            input, select, textarea {
+                padding: 10px;
+            }
+
+            .media-card {
+                padding: 12px;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            html {
+                scroll-behavior: auto;
+            }
+
+            * {
+                transition: none !important;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header class="site-header">
+    <div class="header-inner">
+        <a class="brand" th:href="@{/admin/media}">Trust Admin</a>
+
+        <button
+                class="menu-toggle"
+                type="button"
+                aria-label="Open navigation menu"
+                aria-controls="main-navigation"
+                aria-expanded="false"
+                onclick="toggleNavigation(this)">
+            ☰
+        </button>
+
+        <nav class="nav-links" id="main-navigation" aria-label="Main navigation">
+            <a th:href="@{/admin}">Admin Dashboard</a>
+            <a th:href="@{/admin/media}">Media Management</a>
+            <a th:href="@{/}">View Website</a>
+        </nav>
+    </div>
+</header>
+
+<main>
+    <div class="page-heading">
+        <h1>Media Management</h1>
+        <p>Manage your trust's photos and videos across all causes.</p>
+    </div>
+
+    <div th:if="${successMessage}"
+         class="message success"
+         role="status"
+         th:text="${successMessage}">
+        Operation completed successfully.
+    </div>
+
+    <div th:if="${errorMessage}"
+         class="message error"
+         role="alert"
+         th:text="${errorMessage}">
+        Something went wrong.
+    </div>
+
+    <section class="panel" id="upload">
+        <h2>Upload New Media</h2>
+
+        <p class="intro">
+            Upload photos and videos for your trust's causes. Files are stored
+            in Cloudinary, while their details are saved in Neon PostgreSQL.
+        </p>
+
+        <form id="mediaUploadForm" th:action="@{/admin/media/direct-upload/complete}"
+              method="post" enctype="multipart/form-data">
+
+            <div class="form-grid">
+                <div class="field">
+                    <label for="causeSlug">Select Cause *</label>
+                    <select id="causeSlug" name="causeSlug" required>
+                        <option value="">Choose a cause</option>
+                        <option th:each="cause : ${causes}"
+                                th:value="${cause.slug()}"
+                                th:text="${cause.name()}">
+                            Education
+                        </option>
+                    </select>
+                </div>
+
+                <div class="field">
+                    <label for="title">Media Title *</label>
+                    <input id="title"
+                           type="text"
+                           name="title"
+                           maxlength="200"
+                           placeholder="e.g. Community education programme"
+                           required>
+                </div>
+
+                <div class="field full-width">
+                    <label for="description">Description</label>
+                    <textarea id="description"
+                              name="description"
+                              maxlength="2000"
+                              placeholder="Describe the activity, event or project."></textarea>
+                </div>
+
+                <div class="field full-width">
+                    <label for="file">Choose Image or Video *</label>
+                    <input id="file"
+                           type="file"
+                           name="file"
+                           accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime"
+                           required>
+                    <span class="hint">
+                        Maximum size: 100 MB. Only upload media you have
+                        permission to publish.
+                    </span>
+                </div>
+
+                <div class="field full-width">
+                    <label class="checkbox-row" for="published">
+                        <input id="published"
+                               type="checkbox"
+                               name="published"
+                               value="true">
+                        Publish this media immediately
+                    </label>
+                    <span class="hint">
+                        Leave unchecked to keep the media unpublished.
+                    </span>
+                </div>
+
+                <div class="field full-width">
+                    <button class="button" type="submit">Upload Media</button>
+                </div>
+            </div>
+        </form>
+
+        <div id="uploadProgress" class="upload-progress" role="status" aria-live="polite" aria-atomic="true">
+            <div class="upload-progress-top">
+                <span id="uploadProgressLabel">Uploading media…</span>
+                <span id="uploadProgressPercent">0%</span>
+            </div>
+            <div class="upload-progress-track" role="progressbar" aria-label="Media upload progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="uploadProgressTrack">
+                <div id="uploadProgressBar" class="upload-progress-bar"></div>
+            </div>
+            <p id="uploadProgressMessage" class="upload-progress-message">Preparing upload…</p>
+        </div>
+    </section>
+
+    <section class="panel" id="uploaded-media">
+        <div class="section-heading">
+            <div>
+                <h2>Uploaded Media</h2>
+                <p class="intro">
+                    Review media, publication status, and remove items you no
+                    longer want to keep.
+                </p>
+            </div>
+
+            <span class="media-count"
+                  th:text="${#lists.size(mediaAssets)} + ' item(s)'">
+                0 items
+            </span>
+        </div>
+
+        <!-- Desktop and tablet table -->
+        <div class="table-wrap">
+            <table>
+                <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Media Details</th>
+                    <th>Cause</th>
+                    <th>Type</th>
+                    <th>Status</th>
+                    <th>Link</th>
+                    <th>Actions</th>
+                </tr>
+                </thead>
+
+                <tbody>
+                <tr th:each="asset : ${mediaAssets}">
+                    <td th:text="${asset.id}">1</td>
+
+                    <td>
+                        <strong th:text="${asset.title}">Media title</strong>
+                        <div class="hint"
+                             th:if="${asset.description != null}"
+                             th:text="${asset.description}">
+                            Media description
+                        </div>
+                    </td>
+
+                    <td th:text="${asset.causeSlug}">education</td>
+
+                    <td th:text="${asset.mediaType}">IMAGE</td>
+
+                    <td>
+                        <span th:if="${asset.published}"
+                              class="status published">Published</span>
+                        <span th:unless="${asset.published}"
+                              class="status unpublished">Unpublished</span>
+                    </td>
+
+                    <td>
+                        <a class="media-link"
+                           th:href="${asset.mediaUrl}"
+                           target="_blank"
+                           rel="noopener noreferrer">
+                            Open media
+                        </a>
+                    </td>
+
+                    <td>
+                        <div class="actions">
+                            <form th:if="${asset.published}"
+                                  th:action="@{/admin/media/hide}"
+                                  method="post">
+                                <input type="hidden" name="id" th:value="${asset.id}">
+                                <button class="button" type="submit">Hide</button>
+                            </form>
+
+                            <form th:unless="${asset.published}"
+                                  th:action="@{/admin/media/publish}"
+                                  method="post">
+                                <input type="hidden" name="id" th:value="${asset.id}">
+                                <button class="button" type="submit">Publish</button>
+                            </form>
+
+                            <form class="delete-form"
+                                  th:action="@{/admin/media/delete}"
+                                  method="post"
+                                  onsubmit="return confirm('Permanently delete this media from the website and Cloudinary? This action cannot be undone.');">
+                                <input type="hidden"
+                                       name="id"
+                                       th:value="${asset.id}">
+                                <button class="button button-danger" type="submit">
+                                    Delete
+                                </button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+
+                <tr th:if="${#lists.isEmpty(mediaAssets)}">
+                    <td colspan="7" class="empty">
+                        No media uploaded yet. Your uploaded files will appear here.
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Mobile-friendly media cards -->
+        <div class="mobile-media-list">
+            <div th:each="asset : ${mediaAssets}" class="media-card">
+                <h3 th:text="${asset.title}">Media title</h3>
+
+                <p th:if="${asset.description != null}"
+                   th:text="${asset.description}">
+                    Media description
+                </p>
+
+                <p>
+                    <span class="card-label">ID:</span>
+                    <span th:text="${asset.id}">1</span>
+                </p>
+
+                <p>
+                    <span class="card-label">Cause:</span>
+                    <span th:text="${asset.causeSlug}">education</span>
+                </p>
+
+                <p>
+                    <span class="card-label">Type:</span>
+                    <span th:text="${asset.mediaType}">IMAGE</span>
+                </p>
+
+                <p>
+                    <span class="card-label">Status:</span>
+                    <span th:if="${asset.published}"
+                          class="status published">Published</span>
+                    <span th:unless="${asset.published}"
+                          class="status unpublished">Unpublished</span>
+                </p>
+
+                <div class="card-actions">
+                    <a class="button"
+                       th:href="${asset.mediaUrl}"
+                       target="_blank"
+                       rel="noopener noreferrer">
+                        Open Media
+                    </a>
+
+                    <form th:if="${asset.published}"
+                          th:action="@{/admin/media/hide}"
+                          method="post">
+                        <input type="hidden" name="id" th:value="${asset.id}">
+                        <button class="button" type="submit">Hide</button>
+                    </form>
+
+                    <form th:unless="${asset.published}"
+                          th:action="@{/admin/media/publish}"
+                          method="post">
+                        <input type="hidden" name="id" th:value="${asset.id}">
+                        <button class="button" type="submit">Publish</button>
+                    </form>
+
+                    <form class="delete-form"
+                          th:action="@{/admin/media/delete}"
+                          method="post"
+                          onsubmit="return confirm('Permanently delete this media from the website and Cloudinary? This action cannot be undone.');">
+                        <input type="hidden"
+                               name="id"
+                               th:value="${asset.id}">
+                        <button class="button button-danger" type="submit">
+                            Delete Media
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <div th:if="${#lists.isEmpty(mediaAssets)}" class="empty">
+                No media uploaded yet. Upload your first image or video above.
+            </div>
+        </div>
+    </section>
+</main>
+
+<footer>
+    Trust Media Management
+</footer>
+
+<script>
+    function toggleNavigation(button) {
+        const navigation = document.getElementById('main-navigation');
+        const isOpen = navigation.classList.toggle('open');
+
+        button.setAttribute('aria-expanded', String(isOpen));
+        button.setAttribute(
+            'aria-label',
+            isOpen ? 'Close navigation menu' : 'Open navigation menu'
+        );
+        button.textContent = isOpen ? '✕' : '☰';
+    }
+
+    // Upload directly from the browser to Cloudinary, then ask Spring Boot to verify and save metadata.
+    (function () {
+        const form = document.getElementById('mediaUploadForm');
+        if (!form) return;
+
+        const fileInput = document.getElementById('file');
+        const progressPanel = document.getElementById('uploadProgress');
+        const progressBar = document.getElementById('uploadProgressBar');
+        const progressPercent = document.getElementById('uploadProgressPercent');
+        const progressLabel = document.getElementById('uploadProgressLabel');
+        const progressMessage = document.getElementById('uploadProgressMessage');
+        const progressTrack = document.getElementById('uploadProgressTrack');
+        const submitButton = form.querySelector('button[type="submit"]');
+        let uploading = false;
+
+        function updateProgress(percent) {
+            const value = Math.max(0, Math.min(100, Math.round(percent)));
+            progressBar.style.width = value + '%';
+            progressPercent.textContent = value + '%';
+            progressTrack.setAttribute('aria-valuenow', String(value));
+        }
+        function csrf() {
+            const tokenInput = form.querySelector('input[name="_csrf"]');
+            if (!tokenInput) throw new Error('CSRF token is missing. Refresh the page and try again.');
+            return { name: tokenInput.name, value: tokenInput.value };
+        }
+        async function postForm(url, values, token) {
+            const body = new URLSearchParams();
+            Object.entries(values).forEach(([key, value]) => {
+                if (value !== undefined && value !== null) body.append(key, String(value));
+            });
+            const response = await fetch(url, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8',
+                    'X-CSRF-TOKEN': token.value,
+                    'X-Requested-With': 'XMLHttpRequest'
+                },
+                body: body.toString(),
+                credentials: 'same-origin'
+            });
+            const data = await response.json().catch(() => ({}));
+            if (!response.ok) throw new Error(data.error || ('Request failed (' + response.status + ').'));
+            return data;
+        }
+        function directCloudinaryUpload(file, config, token) {
+            return new Promise((resolve, reject) => {
+                const xhr = new XMLHttpRequest();
+                const resourceType = file.type.startsWith('video/') ? 'video' : 'image';
+                xhr.open('POST', 'https://api.cloudinary.com/v1_1/' + encodeURIComponent(config.cloudName) + '/' + resourceType + '/upload');
+                xhr.upload.addEventListener('progress', event => {
+                    if (event.lengthComputable) {
+                        const percent = event.loaded / event.total * 100;
+                        updateProgress(percent);
+                        progressMessage.textContent = percent >= 100
+                            ? 'File sent directly to Cloudinary. Waiting for Cloudinary…'
+                            : 'Uploading ' + (event.loaded / 1048576).toFixed(1) + ' MB of ' + (event.total / 1048576).toFixed(1) + ' MB';
+                    }
+                });
+                xhr.addEventListener('load', () => {
+                    let data = {};
+                    try { data = JSON.parse(xhr.responseText); } catch (_) {}
+                    if (xhr.status >= 200 && xhr.status < 300) resolve(data);
+                    else reject(new Error(data.error && data.error.message ? data.error.message : 'Cloudinary upload failed (' + xhr.status + ').'));
+                });
+                xhr.addEventListener('error', () => reject(new Error('Network error while uploading to Cloudinary.')));
+                xhr.addEventListener('abort', () => reject(new Error('Upload was cancelled.')));
+                const body = new FormData();
+                body.append('file', file);
+                body.append('api_key', config.apiKey);
+                body.append('timestamp', config.timestamp);
+                body.append('folder', config.folder);
+                body.append('signature', config.signature);
+                xhr.send(body);
+            });
+        }
+
+        form.addEventListener('submit', async event => {
+            event.preventDefault();
+            if (uploading || !form.reportValidity()) return;
+            const file = fileInput.files && fileInput.files[0];
+            if (!file) return;
+            if (file.size > 100 * 1024 * 1024) {
+                alert('The selected file exceeds the 100 MB limit.');
+                return;
+            }
+            if (!(file.type.startsWith('image/') || file.type.startsWith('video/'))) {
+                alert('Please select a supported image or video file.');
+                return;
+            }
+
+            uploading = true;
+            submitButton.disabled = true;
+            submitButton.textContent = 'Uploading…';
+            progressPanel.classList.add('active');
+            progressLabel.textContent = 'Uploading ' + file.name;
+            progressMessage.textContent = 'Requesting a secure upload signature…';
+            updateProgress(0);
+
+            try {
+                const token = csrf();
+                const causeSlug = document.getElementById('causeSlug').value;
+                const signatureConfig = await postForm('/admin/media/direct-upload/signature', { causeSlug }, token);
+                progressMessage.textContent = 'Uploading directly to Cloudinary…';
+                const uploaded = await directCloudinaryUpload(file, signatureConfig, token);
+                updateProgress(100);
+                progressLabel.textContent = 'Verifying upload';
+                progressMessage.textContent = 'Cloudinary received the file. Verifying and saving details…';
+
+                const published = document.getElementById('published').checked;
+                await postForm('/admin/media/direct-upload/complete', {
+                    causeSlug,
+                    title: document.getElementById('title').value,
+                    description: document.getElementById('description').value,
+                    published,
+                    publicId: uploaded.public_id,
+                    version: uploaded.version,
+                    signature: uploaded.signature,
+                    resourceType: uploaded.resource_type,
+                    bytes: uploaded.bytes
+                }, token);
+
+                progressLabel.textContent = 'Upload complete';
+                progressMessage.textContent = 'Video uploaded to Cloudinary and saved successfully. Refreshing…';
+                window.location.assign('/admin/media?upload=success');
+            } catch (error) {
+                uploading = false;
+                submitButton.disabled = false;
+                submitButton.textContent = 'Upload Media';
+                progressLabel.textContent = 'Upload failed';
+                progressMessage.textContent = error.message || 'Upload failed. Please try again.';
+            }
+        });
+    })();
+</script>
+
+</body>
+</html>

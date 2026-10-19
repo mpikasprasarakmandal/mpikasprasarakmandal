@@ -1,0 +1,865 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title th:text="${cause.title() + ' | M.P.I.K.A. & S. Prasarak Mandal'}">
+        Our Cause
+    </title>
+
+    <meta name="description" th:content="${cause.overview()}">
+
+    <style>
+        :root {
+            --green: #174b3b;
+            --green-dark: #10372c;
+            --green-light: #edf5f0;
+            --gold: #d9ad5b;
+            --text: #26342e;
+            --muted: #66746c;
+            --background: #f8faf8;
+            --white: #ffffff;
+            --border: #e2e9e3;
+            --shadow: 0 12px 35px rgba(20, 55, 40, .08);
+        }
+
+        * { box-sizing: border-box; }
+
+        html {
+            scroll-behavior: smooth;
+            scroll-padding-top: 100px;
+        }
+
+        body {
+            margin: 0;
+            color: var(--text);
+            background: var(--background);
+            font-family: Arial, Helvetica, sans-serif;
+            line-height: 1.75;
+            overflow-wrap: anywhere;
+        }
+
+        img, video {
+            display: block;
+            max-width: 100%;
+        }
+
+        a { color: inherit; text-decoration: none; }
+
+        button, a { -webkit-tap-highlight-color: transparent; }
+
+        .container {
+            width: min(1160px, calc(100% - 40px));
+            margin-inline: auto;
+        }
+
+        .site-header {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: rgba(255,255,255,.97);
+            border-bottom: 1px solid var(--border);
+            backdrop-filter: blur(12px);
+        }
+
+        .header-inner {
+            min-height: 86px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            min-width: 0;
+        }
+
+        .brand-logo {
+            width: 58px;
+            height: 58px;
+            object-fit: contain;
+            flex-shrink: 0;
+        }
+
+        .brand-name {
+            color: var(--green);
+            font-size: clamp(14px, 2vw, 21px);
+            line-height: 1.3;
+            font-weight: 800;
+        }
+
+        .brand-tagline {
+            margin-top: 4px;
+            color: #77847b;
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: 2px;
+        }
+
+        .nav {
+            display: flex;
+            align-items: center;
+            gap: 23px;
+        }
+
+        .nav a {
+            font-weight: 700;
+            font-size: 14px;
+        }
+
+        .nav a:hover { color: var(--green); }
+
+        .nav .nav-donate {
+            padding: 10px 17px;
+            color: white;
+            background: var(--green);
+            border-radius: 7px;
+        }
+
+        .menu-toggle {
+            display: none;
+            border: 1px solid var(--border);
+            background: white;
+            color: var(--green);
+            border-radius: 8px;
+            padding: 8px 12px;
+            font-size: 22px;
+            cursor: pointer;
+        }
+
+        .hero {
+            padding: 65px 0;
+            color: white;
+            background:
+                    radial-gradient(ellipse at 85% 10%,
+                    rgba(217,173,91,.23), transparent 40%),
+                    linear-gradient(125deg, #10372c, #205b43);
+        }
+
+        .breadcrumb {
+            margin-bottom: 22px;
+            color: #d5e7db;
+            font-size: 13px;
+        }
+
+        .breadcrumb a {
+            text-decoration: underline;
+            text-underline-offset: 3px;
+        }
+
+        .eyebrow {
+            display: inline-block;
+            margin-bottom: 13px;
+            padding: 5px 11px;
+            color: #ffe3a9;
+            border: 1px solid rgba(255,227,169,.4);
+            border-radius: 30px;
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+        }
+
+        .hero h1 {
+            margin: 0 0 12px;
+            font-size: clamp(35px, 6vw, 64px);
+            line-height: 1.15;
+            letter-spacing: -1px;
+        }
+
+        .hero-tagline {
+            max-width: 760px;
+            margin: 0;
+            color: #e2eee6;
+            font-size: clamp(17px, 2.2vw, 22px);
+        }
+
+        .hero-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 27px;
+        }
+
+        .button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 45px;
+            padding: 11px 19px;
+            border: 1px solid transparent;
+            border-radius: 7px;
+            font-size: 14px;
+            font-weight: 800;
+            cursor: pointer;
+            transition: transform .2s, background .2s;
+        }
+
+        .button:hover { transform: translateY(-2px); }
+
+        .button-gold {
+            color: #19382b;
+            background: var(--gold);
+        }
+
+        .button-gold:hover { background: #e6bd70; }
+
+        .button-outline {
+            color: white;
+            background: transparent;
+            border-color: rgba(255,255,255,.4);
+        }
+
+        .section, .gallery-section { padding: 65px 0; }
+
+        .section-white { background: white; }
+
+        .overview-grid {
+            display: grid;
+            grid-template-columns: minmax(0, 1.6fr) minmax(250px, .8fr);
+            gap: 40px;
+            align-items: start;
+        }
+
+        .gallery-label {
+            display: block;
+            margin-bottom: 8px;
+            color: #718478;
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        .section-heading {
+            margin: 0 0 15px;
+            color: var(--green);
+            font-size: clamp(25px, 3.4vw, 36px);
+            line-height: 1.25;
+        }
+
+        .overview-copy p, .impact-card p {
+            margin: 0;
+            font-size: 16px;
+            line-height: 1.9;
+            white-space: normal;
+        }
+
+        .info-card {
+            padding: 25px;
+            border-radius: 12px;
+            background: var(--green-light);
+        }
+
+        .info-card h3 {
+            margin: 0 0 10px;
+            color: var(--green);
+        }
+
+        .info-card p {
+            margin: 0;
+            color: var(--muted);
+            font-size: 14px;
+        }
+
+        .section-intro {
+            max-width: 780px;
+            margin: 0 0 25px;
+            color: var(--muted);
+        }
+
+        .focus-list {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 13px;
+            padding: 0;
+            margin: 0;
+            list-style: none;
+        }
+
+        .focus-list li {
+            position: relative;
+            min-width: 0;
+            padding: 17px 18px 17px 48px;
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 9px;
+        }
+
+        .focus-list li::before {
+            content: "✓";
+            position: absolute;
+            left: 17px;
+            top: 17px;
+            display: grid;
+            place-items: center;
+            width: 20px;
+            height: 20px;
+            color: white;
+            background: var(--green);
+            border-radius: 50%;
+            font-size: 12px;
+            font-weight: 800;
+        }
+
+        .gallery-heading { margin-bottom: 24px; }
+
+        .gallery-heading p {
+            margin: 0;
+            color: var(--muted);
+        }
+
+        .media-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 22px;
+        }
+
+        .media-card {
+            min-width: 0;
+            overflow: hidden;
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+        }
+
+        .media-image, .media-video {
+            width: 100%;
+            aspect-ratio: 16 / 10;
+            object-fit: cover;
+            background: #e9efea;
+        }
+
+        .media-card-body { padding: 18px; }
+
+        .media-card-body h3 {
+            margin: 0 0 7px;
+            color: var(--green);
+            font-size: 17px;
+            line-height: 1.4;
+        }
+
+        .media-card-body p {
+            margin: 0;
+            color: var(--muted);
+            font-size: 14px;
+        }
+
+        .empty-state {
+            padding: 38px 22px;
+            text-align: center;
+            background: white;
+            border: 1px dashed #c9d7cd;
+            border-radius: 12px;
+        }
+
+        .empty-icon {
+            margin-bottom: 8px;
+            font-size: 32px;
+        }
+
+        .empty-state h3 {
+            margin: 0 0 8px;
+            color: var(--green);
+        }
+
+        .empty-state p {
+            max-width: 540px;
+            margin: 0 auto;
+            color: var(--muted);
+        }
+
+        .impact-card {
+            padding: clamp(25px, 5vw, 45px);
+            border-radius: 15px;
+            background: white;
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow);
+        }
+
+        .impact-card p + p { margin-top: 16px; }
+
+        .contribution-section {
+            padding: 45px 0;
+            background: var(--green-light);
+        }
+
+        .contribution-card {
+            padding: clamp(22px, 4vw, 36px);
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 13px;
+        }
+
+        .contribution-card p { margin-bottom: 0; }
+
+        .closing-line {
+            color: var(--green);
+            font-size: clamp(19px, 3vw, 25px);
+            font-weight: 800;
+        }
+
+        .donation-section {
+            padding: 60px 0;
+            color: white;
+            background: var(--green-dark);
+        }
+
+        .donation-inner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 30px;
+        }
+
+        .donation-inner h2 {
+            margin: 0 0 10px;
+            font-size: clamp(25px, 4vw, 36px);
+            line-height: 1.25;
+        }
+
+        .donation-inner p {
+            max-width: 720px;
+            margin: 0;
+            color: #d8e7dd;
+        }
+
+        .donation-inner .button { flex-shrink: 0; }
+
+        .site-footer {
+            padding: 30px 0;
+            background: white;
+            border-top: 1px solid var(--border);
+        }
+
+        .footer-inner {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 15px;
+        }
+
+        .footer-brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--green);
+            font-weight: 800;
+        }
+
+        .footer-logo {
+            width: 38px;
+            height: 38px;
+            object-fit: contain;
+        }
+
+        .footer-links {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 18px;
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        .copyright {
+            width: 100%;
+            margin: 0;
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        @media (max-width: 900px) {
+            .overview-grid { grid-template-columns: 1fr; }
+            .media-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .donation-inner {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+        }
+
+        @media (max-width: 640px) {
+            .container { width: calc(100% - 30px); }
+
+            .header-inner {
+                min-height: 74px;
+                gap: 10px;
+            }
+
+            .brand { gap: 8px; }
+
+            .brand-logo {
+                width: 43px;
+                height: 43px;
+            }
+
+            .brand-name {
+                max-width: 220px;
+                font-size: 13px;
+            }
+
+            .brand-tagline {
+                font-size: 8px;
+                letter-spacing: .8px;
+            }
+
+            .menu-toggle {
+                display: block;
+                flex-shrink: 0;
+            }
+
+            .nav {
+                position: absolute;
+                top: 100%;
+                left: 0;
+                right: 0;
+                display: none;
+                align-items: stretch;
+                flex-direction: column;
+                gap: 0;
+                padding: 10px 20px 18px;
+                background: white;
+                border-bottom: 1px solid var(--border);
+                box-shadow: 0 12px 20px rgba(0,0,0,.06);
+            }
+
+            .nav.open { display: flex; }
+
+            .nav a { padding: 12px 6px; }
+
+            .nav .nav-donate {
+                margin-top: 5px;
+                text-align: center;
+            }
+
+            .hero { padding: 42px 0; }
+
+            .hero-buttons {
+                align-items: stretch;
+                flex-direction: column;
+            }
+
+            .hero-buttons .button { width: 100%; }
+
+            .section, .gallery-section { padding: 44px 0; }
+
+            .focus-list, .media-grid { grid-template-columns: 1fr; }
+
+            .focus-list { gap: 10px; }
+
+            .donation-section { padding: 43px 0; }
+
+            .footer-inner {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .footer-links { gap: 12px; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            html { scroll-behavior: auto; }
+            *, *::before, *::after { transition-duration: .01ms !important; }
+        }
+    </style>
+</head>
+
+<body>
+
+<header class="site-header">
+    <div class="container header-inner">
+        <a class="brand" th:href="@{/}" aria-label="Trust home">
+            <img class="brand-logo"
+                 th:src="@{/image/trust-logo.png}"
+                 alt="M.P.I.K.A. &amp; S. Prasarak Mandal logo">
+
+            <div>
+                <div class="brand-name">M.P.I.K.A. &amp; S. Prasarak Mandal</div>
+                <div class="brand-tagline">SERVING WITH COMPASSION</div>
+            </div>
+        </a>
+
+        <button class="menu-toggle"
+                type="button"
+                id="menuToggle"
+                aria-label="Open navigation menu"
+                aria-expanded="false"
+                aria-controls="mainNav">☰</button>
+
+        <nav class="nav" id="mainNav" aria-label="Main navigation">
+            <a th:href="@{/}">Home</a>
+            <a th:href="@{/#causes}">Our Causes</a>
+            <a th:href="@{/policies}">Policies</a>
+            <a class="nav-donate"
+               th:href="@{/donate(cause=${cause.slug()})}">
+                Support This Cause
+            </a>
+        </nav>
+    </div>
+</header>
+
+<main>
+    <section class="hero">
+        <div class="container">
+            <div class="breadcrumb">
+                <a th:href="@{/}">Home</a>
+                <span aria-hidden="true"> / </span>
+                <a th:href="@{/#causes}">Our Causes</a>
+                <span aria-hidden="true"> / </span>
+                <span th:text="${cause.title()}">Education</span>
+            </div>
+
+            <span class="eyebrow">Our Causes</span>
+            <h1 th:text="${cause.title()}">Education</h1>
+
+            <p class="hero-tagline" th:text="${cause.tagline()}">
+                Opening doors through education.
+            </p>
+
+            <div class="hero-buttons">
+                <a class="button button-gold"
+                   th:href="@{/donate(cause=${cause.slug()})}">
+                    Support This Cause
+                </a>
+                <a class="button button-outline" href="#our-work">
+                    Explore Our Work
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <section class="section section-white" id="our-work">
+        <div class="container">
+            <div class="overview-grid">
+                <div class="overview-copy">
+                    <span class="gallery-label">Understanding the cause</span>
+                    <h2 class="section-heading">Why This Cause Matters</h2>
+                    <p th:text="${cause.overview()}">
+                        Learn why this cause matters to the community.
+                    </p>
+                </div>
+
+                <aside class="info-card">
+                    <h3>Our Commitment</h3>
+                    <p>
+                        We aim to work towards meaningful community support
+                        with compassion, dignity, and responsible use of
+                        contributions. Activities depend on available
+                        resources, eligibility, and programme feasibility.
+                    </p>
+                </aside>
+            </div>
+        </div>
+    </section>
+
+    <section class="section" id="our-aims">
+        <div class="container">
+            <span class="gallery-label">Our approach</span>
+            <h2 class="section-heading">What We Aim to Do</h2>
+
+            <p class="section-intro">
+                Our planned activities depend on community needs, available
+                resources, suitable partnerships, and programme feasibility.
+            </p>
+
+            <ul class="focus-list">
+                <li th:each="item : ${cause.aims()}" th:text="${item}">
+                    Community support initiative
+                </li>
+            </ul>
+        </div>
+    </section>
+
+    <!-- PHOTO GALLERY -->
+    <section class="gallery-section section-white" id="photos">
+        <div class="container">
+            <div class="gallery-heading">
+                <span class="gallery-label">Our work in pictures</span>
+                <h2 class="section-heading">Photo Gallery</h2>
+                <p>Photographs from our activities and community initiatives.</p>
+            </div>
+
+            <div class="media-grid"
+                 th:if="${mediaAssets != null and !#lists.isEmpty(mediaAssets.?[mediaType == 'IMAGE'])}">
+                <article class="media-card"
+                         th:each="asset : ${mediaAssets}"
+                         th:if="${asset.mediaType == 'IMAGE'}">
+                    <a th:href="${asset.mediaUrl}"
+                       target="_blank"
+                       rel="noopener noreferrer"
+                       th:aria-label="${'Open photo: ' + asset.title}">
+                        <img class="media-image"
+                             th:src="${asset.mediaUrl}"
+                             th:alt="${asset.title}"
+                             loading="lazy">
+                    </a>
+
+                    <div class="media-card-body">
+                        <h3 th:text="${asset.title}">Photo title</h3>
+                        <p th:if="${asset.description != null and !asset.description.isBlank()}"
+                           th:text="${asset.description}"></p>
+                    </div>
+                </article>
+            </div>
+
+            <div class="empty-state"
+                 th:if="${mediaAssets == null or #lists.isEmpty(mediaAssets.?[mediaType == 'IMAGE'])}">
+                <div class="empty-icon" aria-hidden="true">📷</div>
+                <h3>Photos Coming Soon</h3>
+                <p>
+                    Photographs will appear here when images for this cause
+                    have been uploaded and published.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- VIDEO GALLERY -->
+    <section class="gallery-section" id="videos">
+        <div class="container">
+            <div class="gallery-heading">
+                <span class="gallery-label">Stories and updates</span>
+                <h2 class="section-heading">Video Gallery</h2>
+                <p>Watch videos and updates about our activities and initiatives.</p>
+            </div>
+
+            <div class="media-grid"
+                 th:if="${mediaAssets != null and !#lists.isEmpty(mediaAssets.?[mediaType == 'VIDEO'])}">
+                <article class="media-card"
+                         th:each="asset : ${mediaAssets}"
+                         th:if="${asset.mediaType == 'VIDEO'}">
+                    <video class="media-video"
+                           controls
+                           preload="metadata"
+                           playsinline>
+                        <source th:src="${asset.mediaUrl}">
+                        Your browser does not support video playback.
+                    </video>
+
+                    <div class="media-card-body">
+                        <h3 th:text="${asset.title}">Video title</h3>
+                        <p th:if="${asset.description != null and !asset.description.isBlank()}"
+                           th:text="${asset.description}"></p>
+                    </div>
+                </article>
+            </div>
+
+            <div class="empty-state"
+                 th:if="${mediaAssets == null or #lists.isEmpty(mediaAssets.?[mediaType == 'VIDEO'])}">
+                <div class="empty-icon" aria-hidden="true">▶</div>
+                <h3>Videos Coming Soon</h3>
+                <p>
+                    Videos will appear here when they have been uploaded
+                    and published for this cause.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <section class="section section-white" id="impact">
+        <div class="container">
+            <div class="impact-card">
+                <span class="gallery-label">Our aspiration</span>
+                <h2 class="section-heading">The Impact We Hope to Create</h2>
+                <p th:text="${cause.impact()}">
+                    We aim to create meaningful opportunities and support
+                    for the community.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <section class="contribution-section">
+        <div class="container">
+            <div class="contribution-card">
+                <span class="gallery-label">Be part of the change</span>
+                <h2 class="section-heading">Be a Part of the Change</h2>
+                <p th:text="${cause.contributionMessage()}">
+                    Your contribution can help support this cause.
+                </p>
+                <p class="closing-line" th:text="${cause.closingMessage()}">
+                    Together, let's make a difference.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <section class="donation-section" id="support">
+        <div class="container donation-inner">
+            <div>
+                <span class="eyebrow">Make a difference</span>
+                <h2>Support <span th:text="${cause.title()}">This Cause</span></h2>
+                <p>
+                    Your contribution can help us work towards meaningful
+                    support and opportunities. Activities depend on available
+                    resources and programme feasibility.
+                </p>
+            </div>
+
+            <a class="button button-gold"
+               th:href="@{/donate(cause=${cause.slug()})}">
+                Contribute Now
+            </a>
+        </div>
+    </section>
+</main>
+
+<footer class="site-footer">
+    <div class="container footer-inner">
+        <div class="footer-brand">
+            <img class="footer-logo"
+                 th:src="@{/image/trust-logo.png}"
+                 alt="">
+            <span>M.P.I.K.A. &amp; S. Prasarak Mandal</span>
+        </div>
+
+        <div class="footer-links">
+            <a th:href="@{/}">Home</a>
+            <a th:href="@{/#causes}">Our Causes</a>
+            <a th:href="@{/policies}">Policies</a>
+            <a href="mailto:mpikasprasarakmandal@gmail.com">Contact Us</a>
+        </div>
+
+        <p class="copyright">
+            Serving with compassion. Please refer to our policies for details
+            about contributions and the use of donations.
+        </p>
+    </div>
+</footer>
+
+<script>
+    (function () {
+        const menuButton = document.getElementById("menuToggle");
+        const navigation = document.getElementById("mainNav");
+
+        if (!menuButton || !navigation) return;
+
+        menuButton.addEventListener("click", function () {
+            const isOpen = navigation.classList.toggle("open");
+            menuButton.setAttribute("aria-expanded", String(isOpen));
+            menuButton.setAttribute(
+                "aria-label",
+                isOpen ? "Close navigation menu" : "Open navigation menu"
+            );
+            menuButton.textContent = isOpen ? "✕" : "☰";
+        });
+
+        navigation.querySelectorAll("a").forEach(function (link) {
+            link.addEventListener("click", function () {
+                navigation.classList.remove("open");
+                menuButton.setAttribute("aria-expanded", "false");
+                menuButton.setAttribute("aria-label", "Open navigation menu");
+                menuButton.textContent = "☰";
+            });
+        });
+    })();
+</script>
+
+</body>
+</html>

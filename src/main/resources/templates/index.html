@@ -1,0 +1,976 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>M.P.I.K.A. &amp; S. Prasarak Mandal</title>
+    <meta name="description"
+          content="Supporting education, healthcare, sports and community welfare through M.P.I.K.A. & S. Prasarak Mandal.">
+    <meta name="theme-color" content="#174b38">
+
+    <style>
+        :root {
+            --green: #174b38;
+            --dark-green: #103729;
+            --cream: #faf8f2;
+            --gold: #c7a568;
+            --text: #29372f;
+            --muted: #69766d;
+            --white: #ffffff;
+            --border: #e8ece7;
+            --shadow: 0 10px 28px rgba(23, 59, 37, 0.08);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html {
+            scroll-behavior: smooth;
+            scroll-padding-top: 100px;
+        }
+
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            color: var(--text);
+            line-height: 1.7;
+            overflow-wrap: break-word;
+        }
+
+        img {
+            max-width: 100%;
+            display: block;
+        }
+
+        a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        button, a {
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        button, input, textarea, select {
+            font: inherit;
+        }
+
+        .container {
+            width: min(1160px, 92%);
+            margin-inline: auto;
+        }
+
+        /* HEADER */
+
+        header {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: rgba(255, 255, 255, 0.97);
+            border-bottom: 1px solid var(--border);
+            backdrop-filter: blur(12px);
+        }
+
+        .navbar {
+            min-height: 82px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 24px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            min-width: 0;
+        }
+
+        .brand-logo {
+            width: 54px;
+            height: 54px;
+            flex-shrink: 0;
+            object-fit: contain;
+            border-radius: 10px;
+            background: #fff;
+            padding: 2px;
+        }
+
+        .brand-name strong {
+            display: block;
+            color: var(--green);
+            font-size: 15px;
+            line-height: 1.4;
+        }
+
+        .brand-name small {
+            display: block;
+            color: var(--muted);
+            font-size: 10px;
+            letter-spacing: 1.5px;
+        }
+
+        nav {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 24px;
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        nav > a:not(.button) {
+            transition: color 0.2s;
+        }
+
+        nav > a:not(.button):hover {
+            color: var(--gold);
+        }
+
+        .menu-toggle {
+            display: none;
+            width: 44px;
+            height: 44px;
+            flex-shrink: 0;
+            border: 1px solid var(--border);
+            background: white;
+            color: var(--green);
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 24px;
+            line-height: 1;
+        }
+
+        /* BUTTONS */
+
+        .button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            min-height: 46px;
+            padding: 12px 22px;
+            border-radius: 6px;
+            background: var(--green);
+            color: white;
+            font-size: 14px;
+            font-weight: bold;
+            text-align: center;
+            border: 1px solid var(--green);
+            cursor: pointer;
+            transition: background 0.2s, transform 0.2s;
+        }
+
+        .button:hover {
+            background: var(--dark-green);
+            transform: translateY(-1px);
+        }
+
+        .button-outline {
+            background: transparent;
+            border-color: #c9d8cb;
+            color: white;
+        }
+
+        .button-outline:hover {
+            background: white;
+            color: var(--green);
+        }
+
+        .button-light {
+            flex-shrink: 0;
+            background: white;
+            color: var(--green);
+            border-color: white;
+        }
+
+        .button-light:hover {
+            background: var(--cream);
+            color: var(--dark-green);
+        }
+
+        /* HERO */
+
+        .hero {
+            min-height: 540px;
+            display: flex;
+            align-items: center;
+            color: white;
+            background:
+                    linear-gradient(
+                            90deg,
+                            rgba(12, 42, 30, 0.96),
+                            rgba(12, 42, 30, 0.65)
+                    ),
+                    url("https://images.unsplash.com/photo-1488521787991-ed7bbaae773c?auto=format&fit=crop&w=1800&q=85")
+                    center / cover no-repeat;
+        }
+
+        .hero-content {
+            padding-block: 80px;
+        }
+
+        .eyebrow {
+            color: var(--gold);
+            font-size: 11px;
+            font-weight: bold;
+            letter-spacing: 2px;
+        }
+
+        h1, h2 {
+            line-height: 1.2;
+            letter-spacing: -0.5px;
+        }
+
+        h1 {
+            max-width: 700px;
+            margin-top: 18px;
+            font-family: Georgia, serif;
+            font-size: clamp(38px, 6vw, 70px);
+        }
+
+        h1 span {
+            color: var(--gold);
+        }
+
+        .hero p {
+            max-width: 560px;
+            margin-top: 22px;
+            color: #e1e9e2;
+            font-size: 16px;
+        }
+
+        .hero-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 14px;
+            margin-top: 28px;
+        }
+
+        /* GENERAL SECTIONS */
+
+        .section {
+            padding-block: 80px;
+        }
+
+        h2 {
+            margin-top: 14px;
+            color: var(--dark-green);
+            font-family: Georgia, serif;
+            font-size: clamp(30px, 4vw, 45px);
+        }
+
+        .highlight {
+            color: #b18a4d;
+        }
+
+        .about-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 55px;
+            align-items: center;
+        }
+
+        .about-copy {
+            color: var(--muted);
+            font-size: 15px;
+        }
+
+        .about-copy p + p {
+            margin-top: 15px;
+        }
+
+        .value-card h3 { color: var(--green); font-size: 16px; margin-bottom: 8px; }
+        .value-card p { color: var(--muted); font-size: 13px; }
+
+        /* WELFARE CATEGORIES */
+
+        .causes {
+            background: var(--cream);
+        }
+
+        .section-heading {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            gap: 30px;
+            margin-bottom: 35px;
+        }
+
+        .section-heading > p {
+            max-width: 400px;
+            color: var(--muted);
+            font-size: 14px;
+        }
+
+        .cause-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 18px;
+        }
+
+        .cause-card {
+            min-width: 0;
+            overflow: hidden;
+            padding: 0 0 22px;
+            border: 1px solid #e8e8df;
+            border-radius: 12px;
+            background: white;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .cause-image {
+            width: 100%;
+            height: 175px;
+            object-fit: cover;
+            background: #e9f1e9;
+        }
+
+        .cause-card-content {
+            padding: 19px 20px 0;
+        }
+
+        .cause-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow);
+        }
+
+        .cause-icon {
+            display: none;
+        }
+
+        .cause-card h3 {
+            color: var(--green);
+            font-size: 17px;
+            line-height: 1.4;
+        }
+
+        .cause-card p {
+            margin-top: 9px;
+            min-height: 78px;
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        .cause-card a {
+            display: inline-block;
+            margin-top: 12px;
+            color: var(--green);
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .cause-card a:hover {
+            text-decoration: underline;
+        }
+
+        /* DONATION SECTION */
+
+        .donate-section {
+            padding-block: 70px;
+            background: var(--green);
+            color: white;
+        }
+
+        .donate-inner,
+        .contact-inner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 30px;
+        }
+
+        .donate-section h2 {
+            color: white;
+        }
+
+        .donate-section p {
+            max-width: 570px;
+            margin-top: 15px;
+            color: #dbe5dc;
+            font-size: 14px;
+        }
+
+        /* CONTACT */
+
+        .contact-section p {
+            max-width: 570px;
+            margin-top: 15px;
+            color: var(--muted);
+            font-size: 14px;
+        }
+
+        /* FOOTER */
+
+        footer {
+            padding-block: 30px;
+            background: #102b20;
+            color: white;
+        }
+
+        .footer-inner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 25px;
+        }
+
+        footer p {
+            color: #c5d2c7;
+            font-size: 12px;
+        }
+
+        .footer-legal { display: grid; gap: 12px; justify-items: end; }
+
+        .footer-legal a {
+            color: #e1e9e2;
+            font-size: 12px;
+            line-height: 1.8;
+            overflow-wrap: anywhere;
+            transition: color 0.2s;
+        }
+
+        .footer-legal a:hover {
+            color: var(--gold);
+            text-decoration: underline;
+        }
+
+        /* TABLETS AND SMALL LAPTOPS */
+
+        @media (max-width: 1000px) {
+            .navbar {
+                gap: 14px;
+            }
+
+            nav {
+                gap: 15px;
+            }
+
+            .brand-name strong {
+                font-size: 13px;
+            }
+
+            .cause-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            .about-grid {
+                gap: 30px;
+            }
+        }
+
+        /* MOBILE NAVIGATION */
+
+        @media (max-width: 760px) {
+            .navbar {
+                min-height: 72px;
+                flex-wrap: wrap;
+                gap: 10px;
+                padding-block: 10px;
+            }
+
+            .brand {
+                gap: 9px;
+                margin-right: auto;
+            }
+
+            .brand-logo {
+                width: 42px;
+                height: 42px;
+            }
+
+            .brand-name strong {
+                font-size: 12px;
+            }
+
+            .brand-name small {
+                font-size: 9px;
+                letter-spacing: 1px;
+            }
+
+            .menu-toggle {
+                display: grid;
+                place-items: center;
+            }
+
+            nav {
+                display: none;
+                width: 100%;
+                flex-direction: column;
+                align-items: stretch;
+                gap: 0;
+                padding-block: 8px 4px;
+                border-top: 1px solid var(--border);
+            }
+
+            nav.open {
+                display: flex;
+            }
+
+            nav > a:not(.button) {
+                display: block;
+                padding: 12px 8px;
+            }
+
+            nav .button {
+                width: 100%;
+                margin-top: 8px;
+            }
+
+            .hero {
+                min-height: 0;
+                background-position: center;
+            }
+
+            .hero-content {
+                padding-block: 65px;
+            }
+
+            .hero p {
+                font-size: 15px;
+            }
+
+            .about-grid {
+                grid-template-columns: 1fr;
+                gap: 22px;
+            }
+
+            .section-heading {
+                align-items: flex-start;
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            .donate-inner,
+            .contact-inner {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .footer-inner {
+                align-items: flex-start;
+                flex-direction: column;
+                gap: 16px;
+            }
+            .footer-legal { justify-items: start; }
+        }
+
+        /* SMALL PHONES */
+
+        @media (max-width: 480px) {
+            .container {
+                width: 92%;
+            }
+
+            .hero-content {
+                padding-block: 52px;
+            }
+
+            .eyebrow {
+                font-size: 10px;
+                letter-spacing: 1.5px;
+            }
+
+            h1 {
+                font-size: clamp(35px, 10vw, 46px);
+            }
+
+            h2 {
+                font-size: clamp(29px, 8vw, 36px);
+            }
+
+            .hero-actions {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .hero-actions .button {
+                width: 100%;
+            }
+
+            .section {
+                padding-block: 52px;
+            }
+
+            .cause-grid {
+                grid-template-columns: 1fr;
+                gap: 14px;
+            }
+
+            .cause-image {
+                height: 190px;
+            }
+
+            .cause-card-content {
+                padding: 18px 18px 0;
+            }
+
+            .cause-card p {
+                min-height: 0;
+            }
+
+            .donate-section {
+                padding-block: 52px;
+            }
+
+            .button {
+                max-width: 100%;
+            }
+        }
+
+        /* ACCESSIBILITY */
+
+        a:focus-visible,
+        button:focus-visible {
+            outline: 3px solid var(--gold);
+            outline-offset: 4px;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            html {
+                scroll-behavior: auto;
+            }
+
+            *, *::before, *::after {
+                transition-duration: 0.01ms !important;
+                animation-duration: 0.01ms !important;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <div class="container navbar">
+
+        <a class="brand" href="#home" aria-label="M.P.I.K.A. & S. home">
+            <img class="brand-logo" th:src="@{/image/trust-logo.png}" src="/image/trust-logo.png" alt="M.P.I.K.A. &amp; S. Prasarak Mandal logo">
+            <span class="brand-name">
+                <strong>M.P.I.K.A. &amp; S.</strong>
+                <small>PRASARAK MANDAL</small>
+            </span>
+        </a>
+
+        <button
+                class="menu-toggle"
+                type="button"
+                aria-label="Open navigation menu"
+                aria-expanded="false"
+                aria-controls="main-navigation">
+            ☰
+        </button>
+
+        <nav id="main-navigation" aria-label="Main navigation">
+            <a href="#home">Home</a>
+            <a href="#about">About</a>
+            <a href="#causes">Our Causes</a>
+            <a href="#contact">Contact</a>
+            <a th:href="@{/policies}" href="/policies">Policies &amp; FAQs</a>
+            <a class="button" th:href="@{/donate}" href="/donate">Donate Now</a>
+        </nav>
+
+    </div>
+</header>
+
+<main>
+
+    <!-- HERO -->
+    <section class="hero" id="home">
+        <div class="container hero-content">
+
+            <span class="eyebrow">
+                SERVING PEOPLE • BUILDING FUTURES
+            </span>
+
+            <h1>
+                A little help.<br>
+                A <span>better tomorrow.</span>
+            </h1>
+
+            <p>
+                Together, we can support education, healthcare, sports,
+                women's empowerment and community welfare. Every act
+                of kindness can help create new opportunities.
+            </p>
+
+            <div class="hero-actions">
+                <a class="button" th:href="@{/donate}" href="/donate">
+                    Support Our Mission ↗
+                </a>
+
+                <a class="button button-outline" href="#causes">
+                    Explore Our Causes
+                </a>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- WHO WE ARE -->
+    <section class="section" id="about">
+        <div class="container">
+            <div class="about-intro" style="max-width:900px;margin:0 auto 42px;">
+                <span class="eyebrow">WHO WE ARE</span>
+                <h2>Compassion That Turns Into <span class="highlight">Action.</span></h2>
+                <div class="about-copy" style="margin-top:22px;">
+                    <p><strong>M.P.I.K.A. &amp; S. Prasarak Mandal</strong> — <em>Mohammad Paigambar Islamiya Krida Aarogya and Shikshan Prasarak Mandal</em> — is an organization committed to the vision of building a more inclusive, compassionate, and empowered society where every individual has the opportunity to live with dignity, access essential resources, and work towards a better future.</p>
+                    <p>We believe that meaningful social change begins with understanding people's needs and taking responsible steps to address them. Every individual deserves access to education, healthcare, opportunities for personal growth, and the support needed to overcome life's challenges. With this belief at the heart of our purpose, we aim to contribute to the welfare and development of communities through initiatives that promote equality, opportunity, and social well-being.</p>
+                    <p>Our vision extends beyond providing immediate assistance. We aspire to help create lasting opportunities that enable individuals and families to become more independent, confident, and self-reliant. By focusing on education, health, sports, empowerment, and community support, we seek to encourage positive change that benefits both present and future generations.</p>
+                </div>
+            </div>
+            <div class="about-grid" style="align-items:start;">
+                <div>
+                    <span class="eyebrow">OUR PURPOSE</span>
+                    <h2>Service with <span class="highlight">purpose.</span></h2>
+                </div>
+                <div class="about-copy">
+                    <p>We aim to serve society by identifying important community needs, encouraging public participation, and supporting initiatives that can make a meaningful difference in people's lives. We believe that compassion becomes truly powerful when it is supported by action, responsibility, transparency, and a genuine commitment to the public good.</p>
+                    <p>Whether it is helping a student pursue an education, supporting access to healthcare, encouraging young people through sports, or extending assistance to individuals facing difficult circumstances, our purpose is guided by one fundamental belief: <strong>every person deserves the opportunity to live a life of dignity, hope, and possibility.</strong></p>
+                </div>
+            </div>
+            <div style="margin-top:52px;">
+                <span class="eyebrow">OUR MISSION</span>
+                <h2>What guides <span class="highlight">our work.</span></h2>
+                <div class="about-copy" style="margin-top:18px;max-width:900px;">
+                    <p>Our mission is to contribute to the social, educational, healthcare, sporting, and economic development of communities by encouraging inclusive welfare initiatives and supporting people who need opportunities to move forward.</p>
+                    <p>We seek to promote a culture of service in which kindness is accompanied by responsibility, resources are used thoughtfully, and every effort is directed towards creating meaningful social value.</p>
+                </div>
+            </div>
+            <div style="margin-top:42px;">
+                <span class="eyebrow">OUR VISION</span>
+                <h2>A better future <span class="highlight">for all.</span></h2>
+                <div class="about-copy" style="margin-top:18px;max-width:900px;">
+                    <p>We envision a society where education is encouraged, healthcare is valued, women are empowered, young people have opportunities to thrive, senior citizens are respected, and disadvantaged individuals receive the support they need to build a better future.</p>
+                    <p>We aspire to contribute to a community where no person's potential is overlooked because of their circumstances and where collective efforts help create a more equitable, caring, and progressive society.</p>
+                </div>
+            </div>
+            <div style="margin-top:42px;">
+                <span class="eyebrow">OUR CORE VALUES</span>
+                <h2>The values behind <span class="highlight">our purpose.</span></h2>
+                <div class="values-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin-top:22px;">
+                    <article class="value-card" style="padding:20px;border:1px solid var(--border);border-radius:10px;background:#fff;"><h3>Compassion</h3><p>Understanding people's needs and treating everyone with kindness and respect.</p></article>
+                    <article class="value-card" style="padding:20px;border:1px solid var(--border);border-radius:10px;background:#fff;"><h3>Integrity</h3><p>Acting honestly, responsibly, and in accordance with our commitments.</p></article>
+                    <article class="value-card" style="padding:20px;border:1px solid var(--border);border-radius:10px;background:#fff;"><h3>Inclusivity</h3><p>Encouraging equal opportunity and respect for people from different backgrounds.</p></article>
+                    <article class="value-card" style="padding:20px;border:1px solid var(--border);border-radius:10px;background:#fff;"><h3>Dignity</h3><p>Treating every individual as deserving of respect, care, and consideration.</p></article>
+                    <article class="value-card" style="padding:20px;border:1px solid var(--border);border-radius:10px;background:#fff;"><h3>Accountability</h3><p>Striving for responsible management of resources and transparent communication.</p></article>
+                    <article class="value-card" style="padding:20px;border:1px solid var(--border);border-radius:10px;background:#fff;"><h3>Community Participation</h3><p>Believing that lasting progress is strengthened through cooperation and shared responsibility.</p></article>
+                    <article class="value-card" style="padding:20px;border:1px solid var(--border);border-radius:10px;background:#fff;"><h3>Sustainable Impact</h3><p>Encouraging solutions that support long-term development rather than only temporary relief.</p></article>
+                </div>
+            </div>
+            <div style="margin-top:42px;">
+                <span class="eyebrow">HOW WE AIM TO MAKE A DIFFERENCE</span>
+                <h2>Progress through <span class="highlight">togetherness.</span></h2>
+                <div class="about-copy" style="margin-top:18px;max-width:900px;">
+                    <p>We believe that meaningful change is a collective effort. Through community engagement, welfare initiatives, responsible partnerships, and the support of individuals who share our vision, we aim to identify needs and contribute to practical solutions.</p>
+                    <p>Every contribution, whether financial, material, professional, or voluntary, has the potential to support a meaningful cause when directed responsibly. We aspire to build relationships with donors, volunteers, community members, and partner organizations who believe in creating positive social change.</p>
+                    <p>We are committed to developing our efforts with care, accountability, and a clear focus on community welfare, while working towards appropriate transparency in how support is received and utilized.</p>
+                </div>
+            </div>
+            <div style="margin-top:42px;padding:28px;border-radius:12px;background:var(--cream);">
+                <span class="eyebrow">BE A PART OF THE CHANGE</span>
+                <h2>A future rooted in <span class="highlight">hope.</span></h2>
+                <div class="about-copy" style="margin-top:16px;">
+                    <p>A better future is built when people come together with a shared purpose. By supporting community welfare and helping create opportunities for those who need them, we can contribute to a society rooted in compassion, dignity, and hope.</p>
+                    <p><strong>Together, we can turn compassion into action and action into lasting change.</strong></p>
+                    <p><em>M.P.I.K.A. &amp; S. Prasarak Mandal — Working towards a better future for all.</em></p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CAUSES -->
+    <section class="section causes" id="causes">
+        <div class="container">
+
+            <div class="section-heading">
+                <div>
+                    <span class="eyebrow">WHERE HELP MATTERS</span>
+
+                    <h2>
+                        Choose a cause.<br>
+                        <span class="highlight">Make a difference.</span>
+                    </h2>
+                </div>
+
+                <p>
+                    Explore our eight intended welfare categories
+                    and discover how you may be able to contribute.
+                </p>
+            </div>
+
+            <div class="cause-grid">
+
+                <article class="cause-card">
+                    <img class="cause-image" src="/image/Education.jpg" alt="Students learning in a classroom" loading="lazy">
+                    <div class="cause-card-content">
+                        <h3>Education</h3>
+                        <p>Promote access to learning, study resources and educational opportunities.</p>
+                        <a th:href="@{/causes/education}" href="/causes/education">Support education →</a>
+                    </div>
+                </article>
+
+                <article class="cause-card">
+                    <img class="cause-image" src="/image/Healthcare.jpg" alt="Healthcare professional providing care" loading="lazy">
+                    <div class="cause-card-content">
+                        <h3>Healthcare</h3>
+                        <p>Support health initiatives and assistance for people in need.</p>
+                        <a th:href="@{/causes/healthcare}" href="/causes/healthcare">Support healthcare →</a>
+                    </div>
+                </article>
+
+                <article class="cause-card">
+                    <img class="cause-image" src="/image/Sports.jpg" alt="Athletes running on a track" loading="lazy">
+                    <div class="cause-card-content">
+                        <h3>Sports Development</h3>
+                        <p>Encourage fitness, participation and young sporting talent.</p>
+                        <a th:href="@{/causes/sports}" href="/causes/sports">Support sports →</a>
+                    </div>
+                </article>
+
+                <article class="cause-card">
+                    <img class="cause-image" src="/image/Women Empowerment.jpg" alt="Women working together" loading="lazy">
+                    <div class="cause-card-content">
+                        <h3>Women Empowerment</h3>
+                        <p>Encourage opportunity, independence, skills and participation.</p>
+                        <a th:href="@{/causes/women-empowerment}" href="/causes/women-empowerment">Support women →</a>
+                    </div>
+                </article>
+
+                <article class="cause-card">
+                    <img class="cause-image" src="/image/Community Welfare.jpg" alt="Volunteers helping their community" loading="lazy">
+                    <div class="cause-card-content">
+                        <h3>Community Welfare</h3>
+                        <p>Help disadvantaged people and underserved families in the community.</p>
+                        <a th:href="@{/causes/community-welfare}" href="/causes/community-welfare">Help people →</a>
+                    </div>
+                </article>
+
+                <article class="cause-card">
+                    <img class="cause-image" src="/image/Elderly Support.png" alt="Older adult receiving support" loading="lazy">
+                    <div class="cause-card-content">
+                        <h3>Elderly Support</h3>
+                        <p>Promote dignity, companionship and support for older people.</p>
+                        <a th:href="@{/causes/elderly-support}" href="/causes/elderly-support">Support elders →</a>
+                    </div>
+                </article>
+
+                <article class="cause-card">
+                    <img class="cause-image" src="/image/Hunger Relief.jpg" alt="Food and meal support for people" loading="lazy">
+                    <div class="cause-card-content">
+                        <h3>Hunger Relief</h3>
+                        <p>Support food assistance for people and families facing hardship.</p>
+                        <a th:href="@{/causes/hunger-relief}" href="/causes/hunger-relief">Help provide food →</a>
+                    </div>
+                </article>
+
+                <article class="cause-card">
+                    <img class="cause-image" src="/image/Small Business.jpg" alt="Small business owner working at a shop" loading="lazy">
+                    <div class="cause-card-content">
+                        <h3>Small Business &amp; Livelihoods</h3>
+                        <p>Encourage skills, small businesses and sustainable livelihoods.</p>
+                        <a th:href="@{/causes/livelihoods}" href="/causes/livelihoods">Support livelihoods →</a>
+                    </div>
+                </article>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- BE PART OF THE CHANGE -->
+    <section class="donate-section" id="donate">
+        <div class="container donate-inner">
+            <div>
+                <span class="eyebrow">BE PART OF THE CHANGE</span>
+                <h2>Your kindness can<br>open new doors.</h2>
+                <p>Every act of kindness has the power to make a difference. Your support can help us work towards better educational opportunities, healthcare, women's empowerment, sports, and assistance for those in need.</p>
+                <p>Together, we can build a more caring, inclusive, and supportive community where everyone has the opportunity to grow and thrive.</p>
+                <p><strong>Be the reason someone finds hope, support, and a better tomorrow.</strong></p>
+                <p><em>Online donations will be available once our secure payment system is implemented.</em></p>
+            </div>
+            <a class="button button-light" th:href="@{/donate}" href="/donate">Donate Now ↗</a>
+        </div>
+    </section>
+
+    <!-- CONNECT WITH US -->
+    <section class="section contact-section" id="contact">
+        <div class="container contact-inner">
+            <div>
+                <span class="eyebrow">CONNECT WITH US</span>
+                <h2>Let's do good, together.</h2>
+                <p>We'd love to hear from you! Whether you have questions about our trust, welfare initiatives, donations, or opportunities to contribute, we're here to help.</p>
+                <p><strong>Email:</strong> <a href="mailto:mpikasprasarakmandal@gmail.com"><strong>mpikasprasarakmandal@gmail.com</strong></a></p>
+                <p><strong>Phone:</strong> Contact details will be added soon.</p>
+                <p>Together, let's create a more caring and supportive community. Your questions, ideas, and support are always welcome.</p>
+            </div>
+            <a class="button" href="#home">Back to Top ↑</a>
+        </div>
+    </section>
+
+</main>
+
+<!-- FOOTER -->
+<footer>
+    <div class="container footer-inner">
+
+        <div>
+            <strong>M.P.I.K.A. &amp; S. Prasarak Mandal</strong>
+            <p>Serving people. Supporting possibilities.</p>
+        </div>
+
+        <div class="footer-legal">
+            <p>© <span id="year">2026</span> M.P.I.K.A. &amp; S. Prasarak Mandal. All rights reserved.</p>
+            <a th:href="@{/policies}" href="/policies">
+                Terms &amp; Conditions · Privacy Policy · Refund Policy · FAQs
+            </a>
+        </div>
+
+    </div>
+</footer>
+
+<script>
+    // Automatically update the copyright year.
+    document.getElementById("year").textContent =
+        new Date().getFullYear();
+
+    // Mobile navigation menu.
+    const menuToggle = document.querySelector(".menu-toggle");
+    const navigation = document.getElementById("main-navigation");
+
+    function closeMenu() {
+        navigation.classList.remove("open");
+        menuToggle.setAttribute("aria-expanded", "false");
+        menuToggle.setAttribute("aria-label", "Open navigation menu");
+        menuToggle.textContent = "☰";
+    }
+
+    menuToggle.addEventListener("click", function () {
+        const isOpen = navigation.classList.toggle("open");
+
+        menuToggle.setAttribute("aria-expanded", String(isOpen));
+        menuToggle.setAttribute(
+            "aria-label",
+            isOpen ? "Close navigation menu" : "Open navigation menu"
+        );
+
+        menuToggle.textContent = isOpen ? "✕" : "☰";
+    });
+
+    // Close the mobile menu after a navigation link is selected.
+    navigation.querySelectorAll("a").forEach(function (link) {
+        link.addEventListener("click", closeMenu);
+    });
+
+    // Close the menu if the screen is resized to desktop width.
+    window.addEventListener("resize", function () {
+        if (window.innerWidth > 760) {
+            closeMenu();
+        }
+    });
+</script>
+
+</body>
+</html>

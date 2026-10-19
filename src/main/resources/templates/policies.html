@@ -1,0 +1,803 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Policies & FAQs | M.P.I.K.A. & S. Prasarak Mandal</title>
+    <meta name="description"
+          content="Read the terms and conditions, privacy policy, refund policy and frequently asked questions for M.P.I.K.A. & S. Prasarak Mandal.">
+    <meta name="theme-color" content="#174b38">
+
+    <style>
+        :root {
+            --green: #174b38;
+            --dark-green: #103729;
+            --cream: #faf8f2;
+            --gold: #c7a568;
+            --text: #29372f;
+            --muted: #69766d;
+            --white: #ffffff;
+            --border: #e8ece7;
+            --shadow: 0 10px 28px rgba(23, 59, 37, 0.07);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html {
+            scroll-behavior: smooth;
+            scroll-padding-top: 100px;
+        }
+
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            color: var(--text);
+            line-height: 1.7;
+            background: #fff;
+            overflow-wrap: anywhere;
+        }
+
+        a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        button {
+            font: inherit;
+        }
+
+        .container {
+            width: min(1120px, 92%);
+            margin-inline: auto;
+        }
+
+        /* HEADER */
+
+        header {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: rgba(255, 255, 255, 0.97);
+            border-bottom: 1px solid var(--border);
+            backdrop-filter: blur(12px);
+        }
+
+        .navbar {
+            min-height: 78px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            min-width: 0;
+        }
+
+        .brand-logo {
+            width: 50px;
+            height: 50px;
+            object-fit: contain;
+            flex-shrink: 0;
+        }
+
+        .brand-name strong {
+            display: block;
+            color: var(--green);
+            font-size: 15px;
+            line-height: 1.4;
+        }
+
+        .brand-name small {
+            display: block;
+            color: var(--muted);
+            font-size: 10px;
+            letter-spacing: 1.4px;
+        }
+
+        nav {
+            display: flex;
+            align-items: center;
+            gap: 22px;
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        nav a:hover {
+            color: #a47e42;
+        }
+
+        .menu-toggle {
+            display: none;
+            width: 44px;
+            height: 44px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            background: white;
+            color: var(--green);
+            font-size: 24px;
+            cursor: pointer;
+        }
+
+        .button {
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 44px;
+            padding: 10px 20px;
+            border: 1px solid var(--green);
+            border-radius: 6px;
+            background: var(--green);
+            color: white;
+            font-weight: bold;
+            text-align: center;
+        }
+
+        .button:hover {
+            background: var(--dark-green);
+            color: white;
+        }
+
+        /* INTRODUCTION */
+
+        .hero {
+            padding: clamp(48px, 8vw, 90px) 0;
+            background:
+                    radial-gradient(circle at 85% 15%, rgba(199,165,104,.17), transparent 35%),
+                    var(--cream);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .eyebrow {
+            color: #9a773e;
+            font-size: 11px;
+            font-weight: bold;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        h1, h2, h3 {
+            line-height: 1.3;
+        }
+
+        h1 {
+            max-width: 850px;
+            margin-top: 14px;
+            color: var(--dark-green);
+            font-family: Georgia, "Times New Roman", serif;
+            font-size: clamp(34px, 5.5vw, 58px);
+            letter-spacing: -1px;
+        }
+
+        .hero p {
+            max-width: 740px;
+            margin-top: 18px;
+            color: var(--muted);
+            font-size: 16px;
+        }
+
+        .updated {
+            display: inline-block;
+            margin-top: 20px;
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        /* PAGE LAYOUT */
+
+        .page-layout {
+            display: grid;
+            grid-template-columns: 245px minmax(0, 1fr);
+            align-items: start;
+            gap: 38px;
+            padding-block: 55px 80px;
+        }
+
+        .side-nav {
+            position: sticky;
+            top: 105px;
+            padding: 22px;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            background: var(--white);
+            box-shadow: var(--shadow);
+        }
+
+        .side-nav h2 {
+            margin-bottom: 14px;
+            color: var(--green);
+            font-family: Georgia, serif;
+            font-size: 19px;
+        }
+
+        .side-nav a {
+            display: block;
+            padding: 11px 10px;
+            border-radius: 6px;
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        .side-nav a:hover,
+        .side-nav a:focus-visible {
+            background: var(--cream);
+            color: var(--green);
+        }
+
+        .content {
+            min-width: 0;
+        }
+
+        .policy-section {
+            scroll-margin-top: 105px;
+            margin-bottom: 34px;
+            padding: clamp(22px, 4vw, 36px);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            background: white;
+        }
+
+        .section-number {
+            color: #9a773e;
+            font-size: 11px;
+            font-weight: bold;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+        }
+
+        .policy-section h2 {
+            margin: 8px 0 18px;
+            color: var(--dark-green);
+            font-family: Georgia, "Times New Roman", serif;
+            font-size: clamp(26px, 3vw, 34px);
+        }
+
+        .policy-section h3 {
+            margin: 24px 0 8px;
+            color: var(--green);
+            font-size: 16px;
+        }
+
+        .policy-section p,
+        .policy-section li {
+            color: var(--muted);
+            font-size: 14px;
+        }
+
+        .policy-section p + p {
+            margin-top: 12px;
+        }
+
+        .policy-section ul {
+            padding-left: 22px;
+            margin-top: 10px;
+        }
+
+        .policy-section li + li {
+            margin-top: 8px;
+        }
+
+        .notice {
+            margin-top: 20px;
+            padding: 16px 18px;
+            border-left: 4px solid var(--gold);
+            border-radius: 4px;
+            background: var(--cream);
+            color: var(--text);
+            font-size: 13px;
+        }
+
+        /* FAQ ACCORDION */
+
+        .faq-list {
+            margin-top: 22px;
+            border-top: 1px solid var(--border);
+        }
+
+        details {
+            border-bottom: 1px solid var(--border);
+        }
+
+        summary {
+            position: relative;
+            padding: 18px 32px 18px 0;
+            color: var(--green);
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            list-style: none;
+        }
+
+        summary::-webkit-details-marker {
+            display: none;
+        }
+
+        summary::after {
+            content: "+";
+            position: absolute;
+            top: 14px;
+            right: 3px;
+            color: #9a773e;
+            font-size: 23px;
+            font-weight: normal;
+        }
+
+        details[open] summary::after {
+            content: "−";
+        }
+
+        details p {
+            padding: 0 0 18px;
+        }
+
+        /* CONTACT AND FOOTER */
+
+        .contact-card {
+            padding: clamp(22px, 4vw, 34px);
+            border-radius: 12px;
+            background: var(--green);
+            color: white;
+        }
+
+        .contact-card h2 {
+            color: white;
+            font-family: Georgia, serif;
+            font-size: 27px;
+        }
+
+        .contact-card p {
+            margin-top: 10px;
+            color: #e0e9e1;
+            font-size: 14px;
+        }
+
+        .contact-card a {
+            color: #f1d49b;
+            text-decoration: underline;
+            overflow-wrap: anywhere;
+        }
+
+        footer {
+            padding-block: 28px;
+            background: #102b20;
+            color: white;
+        }
+
+        .footer-inner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+        }
+
+        footer p {
+            color: #c5d2c7;
+            font-size: 12px;
+        }
+
+        .footer-links {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 18px;
+            font-size: 12px;
+        }
+
+        .footer-links a:hover {
+            color: #f1d49b;
+        }
+
+        a:focus-visible,
+        button:focus-visible,
+        summary:focus-visible {
+            outline: 3px solid var(--gold);
+            outline-offset: 4px;
+        }
+
+        /* TABLETS */
+
+        @media (max-width: 900px) {
+            .page-layout {
+                grid-template-columns: 200px minmax(0, 1fr);
+                gap: 22px;
+            }
+
+            nav {
+                gap: 13px;
+            }
+
+            .brand-name strong {
+                font-size: 13px;
+            }
+        }
+
+        /* MOBILE NAVIGATION AND LAYOUT */
+
+        @media (max-width: 700px) {
+            .navbar {
+                min-height: 70px;
+                flex-wrap: wrap;
+                gap: 10px;
+                padding-block: 10px;
+            }
+
+            .brand {
+                gap: 8px;
+                margin-right: auto;
+            }
+
+            .brand-logo {
+                width: 42px;
+                height: 42px;
+            }
+
+            .brand-name strong {
+                font-size: 12px;
+            }
+
+            .brand-name small {
+                font-size: 9px;
+                letter-spacing: 1px;
+            }
+
+            .menu-toggle {
+                display: grid;
+                place-items: center;
+                flex-shrink: 0;
+            }
+
+            nav {
+                display: none;
+                width: 100%;
+                flex-direction: column;
+                align-items: stretch;
+                gap: 0;
+                padding-top: 8px;
+                border-top: 1px solid var(--border);
+            }
+
+            nav.open {
+                display: flex;
+            }
+
+            nav a {
+                padding: 12px 8px;
+            }
+
+            nav .button {
+                margin-top: 8px;
+            }
+
+            .page-layout {
+                grid-template-columns: minmax(0, 1fr);
+                gap: 26px;
+                padding-block: 30px 50px;
+            }
+
+            .side-nav {
+                position: static;
+                padding: 16px;
+            }
+
+            .side-nav-links {
+                display: grid;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 4px;
+            }
+
+            .policy-section {
+                margin-bottom: 22px;
+            }
+
+            .footer-inner {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+        }
+
+        /* SMALL PHONES */
+
+        @media (max-width: 380px) {
+            .container {
+                width: 94%;
+            }
+
+            .brand-logo {
+                width: 36px;
+                height: 36px;
+            }
+
+            .brand-name strong {
+                font-size: 11px;
+            }
+
+            .brand-name small {
+                font-size: 8px;
+            }
+
+            .side-nav-links {
+                grid-template-columns: minmax(0, 1fr);
+            }
+
+            .policy-section {
+                padding: 18px;
+            }
+
+            .hero p {
+                font-size: 14px;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            html {
+                scroll-behavior: auto;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <div class="container navbar">
+        <a class="brand" th:href="@{/}" href="/" aria-label="Trust homepage">
+            <img class="brand-logo"
+                 th:src="@{/image/trust-logo.png}"
+                 src="/image/trust-logo.png"
+                 alt="Trust logo">
+            <span class="brand-name">
+                <strong>M.P.I.K.A. &amp; S.</strong>
+                <small>PRASARAK MANDAL</small>
+            </span>
+        </a>
+
+        <button class="menu-toggle"
+                type="button"
+                aria-label="Open navigation menu"
+                aria-expanded="false"
+                aria-controls="main-navigation">
+            ☰
+        </button>
+
+        <nav id="main-navigation" aria-label="Main navigation">
+            <a th:href="@{/}" href="/">Home</a>
+            <a th:href="@{/#about}" href="/#about">About</a>
+            <a th:href="@{/#contact}" href="/#contact">Contact</a>
+            <a class="button" th:href="@{/donate}" href="/donate">Donate Now</a>
+        </nav>
+    </div>
+</header>
+
+<main>
+    <section class="hero">
+        <div class="container">
+            <span class="eyebrow">TRANSPARENCY &amp; TRUST</span>
+            <h1>Policies &amp; Frequently Asked Questions</h1>
+            <p>
+                We believe in responsible giving, respect for donor privacy,
+                and clear communication. Please read the following information
+                before making a donation to M.P.I.K.A. &amp; S. Prasarak Mandal.
+            </p>
+            <span class="updated">
+                Please review these policies before making a donation.
+            </span>
+        </div>
+    </section>
+
+    <div class="container page-layout">
+
+        <aside class="side-nav" aria-label="Policy sections">
+            <h2>On this page</h2>
+            <div class="side-nav-links">
+                <a href="#terms">Terms &amp; Conditions</a>
+                <a href="#privacy">Privacy Policy</a>
+                <a href="#refund">Refund Policy</a>
+                <a href="#faqs">Frequently Asked Questions</a>
+                <a href="#contact-policy">Contact the Trust</a>
+            </div>
+        </aside>
+
+        <div class="content">
+
+            <!-- TERMS AND CONDITIONS -->
+            <section class="policy-section" id="terms">
+                <span class="section-number">01 / Terms</span>
+                <h2>Terms &amp; Conditions</h2>
+                <h3>1. About the Trust</h3>
+                <p>M.P.I.K.A. &amp; S. Prasarak Mandal (Mohammad Paigambar Islamiya Krida Aarogya and Shikshan Prasarak Mandal), referred to as “the Trust,” “we,” or “us,” operates this website to share information about its charitable objectives, welfare initiatives, and donation facilities.</p>
+                <h3>2. Acceptance of Terms</h3>
+                <p>By accessing or using this website, you agree to these Terms &amp; Conditions, our Privacy Policy, and our Refund Policy. If you do not agree, please discontinue using the website.</p>
+                <h3>3. Donations</h3>
+                <p>All donations are voluntary contributions intended to support the Trust's charitable objectives and welfare activities, including education, healthcare, sports, women's empowerment, elderly care, hunger relief, and community development.</p>
+                <p>Donations do not entitle donors to ownership, financial returns, goods, or services from the Trust.</p>
+                <h3>4. Donation Processing</h3>
+                <p>Online donations will be accepted only when the payment facility is implemented and activated. Payments will be processed through the payment methods made available on the website.</p>
+                <p>A donation will be treated as successful only after confirmation from the payment provider or bank.</p>
+                <h3>5. Donation Receipts and Tax Benefits</h3>
+                <p>Receipts will be issued subject to successful payment confirmation and the Trust's applicable procedures.</p>
+                <p>Tax deductions or exemptions are not guaranteed. They are available only where the Trust holds the relevant valid approval and the donation satisfies applicable legal requirements. Donors should verify eligibility before claiming any tax benefit.</p>
+                <h3>6. Website Use</h3>
+                <p>Users must not misuse the website, submit false information, attempt unauthorized access, interfere with website operations, or use the website for unlawful purposes.</p>
+                <h3>7. Accuracy of Information</h3>
+                <p>The Trust aims to keep website information accurate and updated. However, information about activities, programmes, and initiatives may change as circumstances evolve.</p>
+                <h3>8. Third-Party Services</h3>
+                <p>The website may use third-party services, including payment gateways, hosting providers, and email services. Their respective terms and privacy policies may apply to your use of those services.</p>
+                <h3>9. Intellectual Property</h3>
+                <p>Unless otherwise stated, website text, logos, graphics, and other content may not be reproduced or used commercially without prior authorization from the rightful owner.</p>
+                <h3>10. Changes to Terms</h3>
+                <p>The Trust may revise these Terms &amp; Conditions when necessary. Updated terms will be published on this page with a revised date.</p>
+                <h3>11. Governing Law</h3>
+                <p>These terms are governed by the applicable laws of India, subject to applicable legal requirements and the jurisdiction of competent courts.</p>
+                <h3>12. Contact</h3>
+                <p>For questions about these terms, contact us at <a href="mailto:mpikasprasarakmandal@gmail.com">mpikasprasarakmandal@gmail.com</a>.</p>
+            </section>
+
+            <!-- PRIVACY POLICY -->
+            <section class="policy-section" id="privacy">
+                <span class="section-number">02 / Privacy</span>
+                <h2>Privacy Policy</h2>
+                <h3>1. Introduction</h3>
+                <p>M.P.I.K.A. &amp; S. Prasarak Mandal respects the privacy of website visitors, donors, volunteers, and individuals who contact us. This policy explains how personal information may be collected, used, stored, and shared when you interact with our website.</p>
+                <h3>2. Information We May Collect</h3>
+                <p>Depending on the services you use, we may collect:</p>
+                <ul>
+                    <li><strong>Contact information:</strong> Name, email address, and phone number.</li>
+                    <li><strong>Donation information:</strong> Donation amount, transaction reference, date, and payment status.</li>
+                    <li><strong>Receipt information:</strong> Details required to prepare donation receipts or comply with applicable legal requirements.</li>
+                    <li><strong>Communication details:</strong> Information you provide when contacting the Trust.</li>
+                    <li><strong>Technical information:</strong> Basic device, browser, security, and website usage information where collected.</li>
+                </ul>
+                <p>Please provide only the information necessary for the relevant purpose.</p>
+                <h3>3. How We Use Your Information</h3>
+                <p>We may use your information to:</p>
+                <ul>
+                    <li>Process and verify donations.</li><li>Issue donation receipts where applicable.</li><li>Respond to enquiries and requests.</li>
+                    <li>Maintain financial and administrative records.</li><li>Meet applicable legal, accounting, and regulatory obligations.</li>
+                    <li>Protect the website against fraud, misuse, and security threats.</li><li>Communicate about a donation or programme where appropriate.</li>
+                </ul>
+                <h3>4. Payment Information</h3>
+                <p>When online donations become available, payments may be processed by a third-party payment gateway.</p>
+                <p>Payment credentials such as card security codes, UPI PINs, and banking passwords should never be shared with the Trust. Whether payment details are collected or stored by a provider depends on the payment integration. We will not intentionally store sensitive payment credentials on our own systems.</p>
+                <h3>5. Sharing of Information</h3>
+                <p>We do not sell personal information to third parties.</p>
+                <p>Information may be shared with payment processors, banks, authorized service providers, auditors, or government authorities when reasonably necessary for payment processing, administration, security, or legal compliance.</p>
+                <h3>6. Data Security</h3>
+                <p>We will take reasonable steps to protect personal information against unauthorized access, misuse, loss, or disclosure. However, no online system can be guaranteed completely secure.</p>
+                <h3>7. Data Retention</h3>
+                <p>Personal information will be retained for as long as reasonably necessary for the purposes described in this policy or as required by applicable law. Financial and donation records may need to be retained for statutory, accounting, or audit purposes.</p>
+                <h3>8. Your Requests and Rights</h3>
+                <p>Subject to applicable law, you may contact us to request access to, correction of, or other permitted action concerning your personal information.</p>
+                <p>We will review such requests and respond in accordance with applicable legal requirements. Certain records may need to be retained where the law requires it.</p>
+                <h3>9. Cookies and Third-Party Services</h3>
+                <p>The website or its service providers may use cookies or similar technologies for essential functionality, security, or analytics, depending on the services enabled. Third-party services are governed by their own applicable policies.</p>
+                <h3>10. Policy Updates</h3>
+                <p>We may update this Privacy Policy to reflect changes in our operations, technology, or legal obligations. The latest version will be published on this page.</p>
+                <h3>11. Contact Us</h3>
+                <p>For privacy-related questions or requests, email <a href="mailto:mpikasprasarakmandal@gmail.com">mpikasprasarakmandal@gmail.com</a>.</p>
+                <p><strong>Phone:</strong> [Phone Number]</p>
+            </section>
+
+            <!-- REFUND POLICY -->
+            <section class="policy-section" id="refund">
+                <span class="section-number">03 / Refunds</span>
+                <h2>Donation Refund Policy</h2>
+                <h3>1. General Policy</h3>
+                <p>M.P.I.K.A. &amp; S. Prasarak Mandal accepts voluntary contributions to support its charitable objectives and welfare initiatives.</p>
+                <p><strong>All successful donations are final and non-refundable. Once a payment has been successfully processed, the donor cannot cancel the donation or request a refund for any reason, including a change of mind, an incorrect donation amount, or a change in personal circumstances.</strong></p>
+                <h3>2. Verification Before Payment</h3>
+                <p>Donors are responsible for checking the donation amount and the information entered before confirming payment. Please review all details carefully before completing a transaction.</p>
+                <h3>3. Failed or Pending Transactions</h3>
+                <p>If a payment fails or remains pending, please check your bank or payment provider's transaction status before attempting another payment. A failed or pending transaction is not automatically considered a successful donation.</p>
+                <h3>4. Duplicate Payments and Payment Errors</h3>
+                <p>If you believe that a transaction was duplicated, processed incorrectly, or debited without a corresponding successful donation, contact us with the transaction reference and supporting payment evidence.</p>
+                <p>Such reports will be reviewed to verify the transaction. This review does not create a general right to a donation refund. Any reversal or correction required by applicable law, the payment provider, or the banking system will be handled in accordance with the relevant requirements.</p>
+                <h3>5. Contact for Payment Queries</h3>
+                <p>For payment verification or transaction-related enquiries, mail at us <a href="mailto:mpikasprasarakmandal@gmail.com">mpikasprasarakmandal@gmail.com</a> and include the transaction reference, date, and amount.</p>
+                <p><strong>Phone:</strong> [Phone Number]</p>
+                <h3>6. Policy Updates</h3>
+                <p>The Trust may update this policy when necessary. The applicable version will be published on this website.</p>
+                <div class="notice">This policy is subject to applicable Indian law and any mandatory requirements imposed by the relevant bank, payment provider, or regulatory authority.</div>
+            </section>
+
+            <!-- FREQUENTLY ASKED QUESTIONS -->
+            <section class="policy-section" id="faqs">
+                <span class="section-number">04 / Help Centre</span>
+                <h2>Frequently Asked Questions</h2>
+                <p>Answers to common questions about the Trust, donations, receipts, privacy and payment issues.</p>
+                <div class="faq-list">
+                    <details><summary>1. What is M.P.I.K.A. &amp; S. Prasarak Mandal?</summary><p>M.P.I.K.A. &amp; S. Prasarak Mandal stands for Mohammad Paigambar Islamiya Krida Aarogya and Shikshan Prasarak Mandal. The Trust aims to contribute to community development through charitable welfare initiatives.</p></details>
+                    <details><summary>2. What causes does the Trust support?</summary><p>Our intended welfare areas include education, healthcare, sports, women's empowerment, assistance for disadvantaged people, elderly care, hunger relief, and livelihood development.</p></details>
+                    <details><summary>3. How can I donate?</summary><p>Once the online payment facility is activated, you will be able to donate through the payment methods displayed on our website. Follow the instructions on the donation page to complete your contribution.</p></details>
+                    <details><summary>4. Which payment methods will be available?</summary><p>Available methods will be displayed when the payment gateway is activated. Depending on the final integration, these may include UPI, debit cards, credit cards, and net banking.</p></details>
+                    <details><summary>5. Will I receive a donation receipt?</summary><p>A receipt may be issued after successful payment verification, subject to the Trust's procedures and the information required for issuing it.</p></details>
+                    <details><summary>6. Are donations eligible for tax deductions?</summary><p>Tax benefits are available only if the Trust has the applicable valid approval and the donation meets the relevant legal conditions. Please contact the Trust to verify eligibility before claiming a deduction.</p></details>
+                    <details><summary>7. Can I get a refund after donating?</summary><p><strong>No. All successful donations are final and non-refundable</strong>, including donations made in an incorrect amount or donations that the donor later wishes to cancel. Mandatory reversals or corrections required under applicable law or payment-system rules remain subject to those requirements.</p></details>
+                    <details><summary>8. What should I do if money is debited but my donation is not confirmed?</summary><p>Check your bank or payment provider's transaction status first. If the payment remains unresolved, contact us at <a href="mailto:mpikasprasarakmandal@gmail.com">mpikasprasarakmandal@gmail.com</a> with the transaction reference and payment details for verification.</p></details>
+                    <details><summary>9. How is my personal information protected?</summary><p>We aim to protect donor and visitor information through reasonable security measures. Information may be shared with authorized service providers or authorities when necessary for payment processing or legal compliance. Please read our Privacy Policy for details.</p></details>
+                    <details><summary>10. Can I volunteer or support the Trust in other ways?</summary><p>You can contact us to enquire about volunteering, partnerships, community initiatives, or other ways to contribute. Opportunities will depend on the Trust's activities and requirements.</p></details>
+                    <details><summary>11. How can I contact the Trust?</summary><p><strong>Email:</strong> <a href="mailto:mpikasprasarakmandal@gmail.com">mpikasprasarakmandal@gmail.com</a></p><p><strong>Phone:</strong> [Phone Number]</p></details>
+                    <details><summary>12. Where can I find updates about the Trust?</summary><p>Please visit our website for published information about our objectives, initiatives, and available ways to participate.</p></details>
+                </div>
+            </section>
+
+            <!-- CONTACT -->
+            <section class="contact-card" id="contact-policy">
+                <h2>Still have questions?</h2>
+                <p>For help with donations, receipts, privacy requests or payment enquiries, contact M.P.I.K.A. &amp; S. Prasarak Mandal.</p>
+                <p><strong>Mail at us:</strong> <a href="mailto:mpikasprasarakmandal@gmail.com">mpikasprasarakmandal@gmail.com</a></p>
+                <p><strong>Phone:</strong> [Phone Number]</p>
+                <p><a th:href="@{/}" href="/">Return to homepage →</a></p>
+            </section>
+
+        </div>
+    </div>
+</main>
+
+<footer>
+    <div class="container footer-inner">
+        <div>
+            <strong>M.P.I.K.A. &amp; S. Prasarak Mandal</strong>
+            <p>Serving people. Supporting possibilities.</p>
+            <p>
+                © <span id="year">2026</span>
+                M.P.I.K.A. &amp; S. Prasarak Mandal.
+                All rights reserved.
+            </p>
+        </div>
+
+        <div class="footer-links">
+            <a href="#terms">Terms</a>
+            <a href="#privacy">Privacy</a>
+            <a href="#refund">Refunds</a>
+            <a href="#faqs">FAQs</a>
+            <a th:href="@{/}" href="/">Home</a>
+        </div>
+    </div>
+</footer>
+
+<script>
+    document.getElementById("year").textContent =
+        new Date().getFullYear();
+
+    const menuToggle = document.querySelector(".menu-toggle");
+    const navigation = document.getElementById("main-navigation");
+
+    function closeMenu() {
+        navigation.classList.remove("open");
+        menuToggle.setAttribute("aria-expanded", "false");
+        menuToggle.setAttribute("aria-label", "Open navigation menu");
+        menuToggle.textContent = "☰";
+    }
+
+    menuToggle.addEventListener("click", function () {
+        const isOpen = navigation.classList.toggle("open");
+
+        menuToggle.setAttribute("aria-expanded", String(isOpen));
+        menuToggle.setAttribute(
+            "aria-label",
+            isOpen ? "Close navigation menu" : "Open navigation menu"
+        );
+        menuToggle.textContent = isOpen ? "✕" : "☰";
+    });
+
+    navigation.querySelectorAll("a").forEach(function (link) {
+        link.addEventListener("click", closeMenu);
+    });
+
+    window.addEventListener("resize", function () {
+        if (window.innerWidth > 700) {
+            closeMenu();
+        }
+    });
+</script>
+
+</body>
+</html>
+
