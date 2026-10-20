@@ -656,7 +656,7 @@
           method="post" th:object="${donation}"
           th:if="${!donationsUnavailable}">
         <!-- CSRF token required by Spring Security for POST requests -->
-        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+        <input type="hidden" name="_csrf" th:value="${_csrf.token}" />
 
         <div th:if="${#fields.hasGlobalErrors()}" class="server-error" role="alert">
             <p th:each="err : ${#fields.globalErrors()}" th:text="${err}">Please check your details.</p>
