@@ -54,10 +54,11 @@ public class DonationController {
         boolean whatsappAvailable = isWhatsappAvailable(settings);
         boolean gatewayAvailable = isGatewayAvailable(settings);
 
-        // If both payment methods are disabled, stop submission and show
-        // only the general donations-unavailable message.
+        // If both payment methods are unavailable, stop submission.
         if (!whatsappAvailable && !gatewayAvailable) {
-            model.addAttribute("donationError", DONATIONS_UNAVAILABLE_MESSAGE);
+            model.addAttribute(
+                    "donationError",
+                    DONATIONS_UNAVAILABLE_MESSAGE);
             addPaymentSettings(model);
             return "donate";
         }
@@ -88,9 +89,8 @@ public class DonationController {
 
         /*
          * This controller currently implements the WhatsApp donation flow.
-         * Gateway availability is checked above, but gateway checkout
-         * must be implemented separately before gateway-only donations
-         * can be processed.
+         * Gateway checkout must be implemented separately before
+         * gateway-only donations can be processed.
          */
         if (!whatsappAvailable) {
             model.addAttribute(
@@ -205,6 +205,17 @@ public class DonationController {
                 !whatsappAvailable && !gatewayAvailable;
 
         model.addAttribute("donationsUnavailable", donationsUnavailable);
+
+        // Diagnostic logging; does not change payment availability.
+        System.out.println(
+                "DONATE DEBUG: whatsappEnabled="
+                        + settings.isWhatsappEnabled()
+                        + ", whatsappNumberPresent="
+                        + (settings.getWhatsappNumber() != null
+                        && !settings.getWhatsappNumber().isBlank())
+                        + ", whatsappAvailable=" + whatsappAvailable
+                        + ", gatewayAvailable=" + gatewayAvailable
+                        + ", donationsUnavailable=" + donationsUnavailable);
 
         if (donationsUnavailable) {
             model.addAttribute(

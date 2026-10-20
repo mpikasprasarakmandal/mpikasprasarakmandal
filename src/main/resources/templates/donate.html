@@ -652,8 +652,9 @@
         education, healthcare, sports and community welfare initiatives.
     </p>
 
-    <form id="donationForm" th:unless="${donationsUnavailable}"
-          th:action="@{/donate}" method="post" th:object="${donation}">
+    <form id="donationForm" action="/donate"
+          method="post" th:object="${donation}"
+          th:if="${!donationsUnavailable}">
         <!-- CSRF token required by Spring Security for POST requests -->
         <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
 
