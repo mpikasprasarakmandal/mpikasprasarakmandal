@@ -6,6 +6,13 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import org.springframework.data.domain.Sort;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.AuthenticationException;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -37,15 +44,21 @@ public class AdminController {
     private final DonationRepository donationRepository;
     private final DonationPdfService donationPdfService;
     private final DonationEmailService donationEmailService;
+    private final AuthenticationManager authenticationManager;
+    private final JdbcTemplate jdbcTemplate;
 
     public AdminController(
             DonationRepository donationRepository,
             DonationPdfService donationPdfService,
-            DonationEmailService donationEmailService) {
+            DonationEmailService donationEmailService,
+            AuthenticationManager authenticationManager,
+            JdbcTemplate jdbcTemplate) {
 
         this.donationRepository = donationRepository;
         this.donationPdfService = donationPdfService;
         this.donationEmailService = donationEmailService;
+        this.authenticationManager = authenticationManager;
+        this.jdbcTemplate = jdbcTemplate;
     }
 
     @GetMapping("/admin")
@@ -316,6 +329,61 @@ public class AdminController {
         return ResponseEntity.ok()
                 .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"" + filename + "\"")
                 .contentType(MediaType.APPLICATION_PDF).body(pdf);
+    }
+
+    /**
+     * Permanently removes every donation and restarts the PostgreSQL identity sequence.
+     * This route is protected by the existing /admin/** ADMIN security rule and CSRF.
+     */
+    @PostMapping("/admin/donations/reset-all-and-restart-ids")
+    @Transactional
+    public String resetAllDonations(
+            @RequestParam(name = "adminPassword", required = false) String adminPassword,
+            @RequestParam(name = "confirmationPhrase", required = false) String confirmationPhrase,
+            RedirectAttributes redirectAttributes) {
+
+        if (adminPassword == null || adminPassword.isBlank()) {
+            redirectAttributes.addFlashAttribute(
+                    "errorMessage", "Enter your current admin password.");
+            return "redirect:/admin/dashboard";
+        }
+
+        if (!"DELETE ALL DONATIONS".equals(confirmationPhrase)) {
+            redirectAttributes.addFlashAttribute(
+                    "errorMessage", "The confirmation phrase does not match.");
+            return "redirect:/admin/dashboard";
+        }
+
+        Authentication currentAuth =
+                SecurityContextHolder.getContext().getAuthentication();
+
+        if (currentAuth == null
+                || !currentAuth.isAuthenticated()
+                || currentAuth.getName() == null
+                || "anonymousUser".equals(currentAuth.getName())) {
+            redirectAttributes.addFlashAttribute(
+                    "errorMessage", "Please log in as an administrator again.");
+            return "redirect:/admin/dashboard";
+        }
+
+        try {
+            authenticationManager.authenticate(
+                    new UsernamePasswordAuthenticationToken(
+                            currentAuth.getName(), adminPassword));
+        } catch (AuthenticationException ex) {
+            redirectAttributes.addFlashAttribute(
+                    "errorMessage", "Incorrect admin password. Nothing was deleted.");
+            return "redirect:/admin/dashboard";
+        }
+
+        // PostgreSQL TRUNCATE clears all rows and restarts identity sequences.
+        // If a foreign-key dependency prevents the operation, PostgreSQL rejects it.
+        jdbcTemplate.execute("TRUNCATE TABLE donations RESTART IDENTITY");
+
+        redirectAttributes.addFlashAttribute(
+                "successMessage",
+                "All donation records were deleted and the numeric ID sequence was reset.");
+        return "redirect:/admin/dashboard";
     }
 
     @PostMapping("/admin/donations/bulk-delete")
