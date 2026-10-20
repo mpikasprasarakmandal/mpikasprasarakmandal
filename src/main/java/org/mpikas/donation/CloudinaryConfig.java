@@ -27,10 +27,10 @@ public class CloudinaryConfig {
                 || apiKey.isBlank()
                 || apiSecret.isBlank()) {
             throw new IllegalStateException(
-                    "Cloudinary credentials are missing. "
-                            + "Configure CLOUDINARY_CLOUD_NAME, "
+                    "Cloudinary credentials are missing. Configure "
+                            + "CLOUDINARY_CLOUD_NAME, "
                             + "CLOUDINARY_API_KEY, and "
-                            + "CLOUDINARY_API_SECRET in your environment."
+                            + "CLOUDINARY_API_SECRET."
             );
         }
 

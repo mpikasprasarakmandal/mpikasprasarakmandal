@@ -1,3 +1,4 @@
+
 package org.mpikas.donation;
 
 import jakarta.mail.MessagingException;
@@ -135,13 +136,26 @@ public class AdminController {
             return "redirect:/admin/dashboard";
         }
 
+        // Verify and persist first. Email failure must not undo verification.
         donation.setPaymentStatus("VERIFIED");
         donationRepository.save(donation);
 
-        redirectAttributes.addFlashAttribute(
-                "successMessage",
-                "Donation " + donation.getReferenceId()
-                        + " marked as verified.");
+        boolean emailSent = attemptReceiptEmail(donation);
+
+        if (emailSent) {
+            redirectAttributes.addFlashAttribute(
+                    "successMessage",
+                    "Donation " + donation.getReferenceId()
+                            + " verified. Receipt emailed to "
+                            + donation.getEmail() + ".");
+        } else {
+            redirectAttributes.addFlashAttribute(
+                    "errorMessage",
+                    "Donation " + donation.getReferenceId()
+                            + " is verified, but its receipt email could not "
+                            + "be confirmed as sent. Check the email status "
+                            + "and retry if necessary.");
+        }
 
         return "redirect:/admin/dashboard";
     }
@@ -180,7 +194,10 @@ public class AdminController {
         return "redirect:/admin/dashboard";
     }
 
-    // Email the PDF receipt to a verified donor.
+    /**
+     * Sends the PDF receipt to a verified donor.
+     * Already-sent receipts are not automatically sent again.
+     */
     @PostMapping("/admin/donations/{id}/send-receipt")
     public String sendReceiptEmail(
             @PathVariable Long id,
@@ -204,6 +221,14 @@ public class AdminController {
             return "redirect:/admin/dashboard";
         }
 
+        if ("SENT".equalsIgnoreCase(donation.getReceiptEmailStatus())) {
+            redirectAttributes.addFlashAttribute(
+                    "successMessage",
+                    "A receipt has already been recorded as sent for donation "
+                            + donation.getReferenceId() + ".");
+            return "redirect:/admin/dashboard";
+        }
+
         if (donation.getEmail() == null
                 || donation.getEmail().isBlank()) {
             redirectAttributes.addFlashAttribute(
@@ -212,27 +237,91 @@ public class AdminController {
             return "redirect:/admin/dashboard";
         }
 
-        try {
-            donationEmailService.sendDonationReceipt(donation);
+        boolean emailSent = attemptReceiptEmail(donation);
 
+        if (emailSent) {
             redirectAttributes.addFlashAttribute(
                     "successMessage",
-                    "Donation receipt emailed successfully to "
-                            + donation.getEmail() + ".");
-
-        } catch (IOException | MessagingException | MailException e) {
-
-            logger.error(
-                    "Failed to email receipt for donation ID {}",
-                    id, e);
-
+                    "Donation receipt sent to " + donation.getEmail() + ".");
+        } else {
             redirectAttributes.addFlashAttribute(
                     "errorMessage",
-                    "The receipt email could not be sent. "
-                            + "Please check the mail configuration and try again.");
+                    "The receipt email failed or its delivery is uncertain. "
+                            + "Check the application logs before retrying.");
         }
 
         return "redirect:/admin/dashboard";
+    }
+
+    /**
+     * Attempts to email the receipt and persists the result.
+     *
+     * SENT means the email service returned successfully. It does not
+     * guarantee that the message reached the recipient's inbox.
+     */
+    private boolean attemptReceiptEmail(Donation donation) {
+
+        if (!isPaymentVerified(donation)) {
+            logger.warn(
+                    "Receipt email refused for unverified donation ID {}",
+                    donation.getId());
+            return false;
+        }
+
+        if (donation.getEmail() == null
+                || donation.getEmail().isBlank()) {
+
+            donation.setReceiptEmailStatus("FAILED");
+            donationRepository.save(donation);
+
+            logger.warn(
+                    "Receipt email refused: missing email for donation ID {}",
+                    donation.getId());
+            return false;
+        }
+
+        if ("SENT".equalsIgnoreCase(donation.getReceiptEmailStatus())) {
+            return true;
+        }
+
+        // Persist an explicit in-progress state before contacting Gmail.
+        donation.setReceiptEmailStatus("SENDING");
+        donationRepository.save(donation);
+
+        try {
+            donationEmailService.sendDonationReceipt(donation);
+
+            donation.setReceiptEmailStatus("SENT");
+            donation.setReceiptEmailSentAt(LocalDateTime.now());
+            donationRepository.save(donation);
+
+            logger.info(
+                    "Receipt email accepted by email service for donation ID {}",
+                    donation.getId());
+
+            return true;
+
+        } catch (IOException | MessagingException | MailException e) {
+
+            donation.setReceiptEmailStatus("FAILED");
+            donationRepository.save(donation);
+
+            logger.error(
+                    "Receipt email failed or delivery is uncertain for donation ID {}",
+                    donation.getId(), e);
+
+            return false;
+        } catch (RuntimeException e) {
+
+            donation.setReceiptEmailStatus("FAILED");
+            donationRepository.save(donation);
+
+            logger.error(
+                    "Unexpected receipt email error for donation ID {}",
+                    donation.getId(), e);
+
+            return false;
+        }
     }
 
     private boolean isPaymentVerified(Donation donation) {
@@ -307,39 +396,56 @@ public class AdminController {
     public ResponseEntity<?> downloadSelectedVerifiedStatement(
             @RequestParam(name = "ids", required = false) List<Long> ids)
             throws IOException {
+
         if (ids == null || ids.isEmpty()) {
-            return ResponseEntity.badRequest().contentType(MediaType.TEXT_PLAIN)
+            return ResponseEntity.badRequest()
+                    .contentType(MediaType.TEXT_PLAIN)
                     .body("Select at least one donation.");
         }
+
         Set<Long> selectedIds = new HashSet<>(ids);
-        List<Donation> verified = donationRepository.findAllById(selectedIds).stream()
+
+        List<Donation> verified = donationRepository.findAllById(selectedIds)
+                .stream()
                 .filter(this::isPaymentVerified)
                 .sorted((a, b) -> {
                     if (a.getCreatedAt() == null) return 1;
                     if (b.getCreatedAt() == null) return -1;
                     return b.getCreatedAt().compareTo(a.getCreatedAt());
-                }).toList();
+                })
+                .toList();
+
         if (verified.isEmpty()) {
-            return ResponseEntity.badRequest().contentType(MediaType.TEXT_PLAIN)
+            return ResponseEntity.badRequest()
+                    .contentType(MediaType.TEXT_PLAIN)
                     .body("No verified donations were selected.");
         }
+
         byte[] pdf = donationPdfService.generateStatement(verified);
+
         String filename = "verified-donations-selected-"
                 + LocalDate.now().format(DateTimeFormatter.ISO_DATE) + ".pdf";
+
         return ResponseEntity.ok()
-                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"" + filename + "\"")
-                .contentType(MediaType.APPLICATION_PDF).body(pdf);
+                .header(
+                        HttpHeaders.CONTENT_DISPOSITION,
+                        "attachment; filename=\"" + filename + "\"")
+                .contentType(MediaType.APPLICATION_PDF)
+                .body(pdf);
     }
 
     /**
-     * Permanently removes every donation and restarts the PostgreSQL identity sequence.
-     * This route is protected by the existing /admin/** ADMIN security rule and CSRF.
+     * Permanently removes every donation and restarts the PostgreSQL
+     * identity sequence. Protected by the existing /admin/** security rule
+     * and CSRF.
      */
     @PostMapping("/admin/donations/reset-all-and-restart-ids")
     @Transactional
     public String resetAllDonations(
-            @RequestParam(name = "adminPassword", required = false) String adminPassword,
-            @RequestParam(name = "confirmationPhrase", required = false) String confirmationPhrase,
+            @RequestParam(name = "adminPassword", required = false)
+            String adminPassword,
+            @RequestParam(name = "confirmationPhrase", required = false)
+            String confirmationPhrase,
             RedirectAttributes redirectAttributes) {
 
         if (adminPassword == null || adminPassword.isBlank()) {
@@ -361,8 +467,10 @@ public class AdminController {
                 || !currentAuth.isAuthenticated()
                 || currentAuth.getName() == null
                 || "anonymousUser".equals(currentAuth.getName())) {
+
             redirectAttributes.addFlashAttribute(
-                    "errorMessage", "Please log in as an administrator again.");
+                    "errorMessage",
+                    "Please log in as an administrator again.");
             return "redirect:/admin/dashboard";
         }
 
@@ -372,17 +480,18 @@ public class AdminController {
                             currentAuth.getName(), adminPassword));
         } catch (AuthenticationException ex) {
             redirectAttributes.addFlashAttribute(
-                    "errorMessage", "Incorrect admin password. Nothing was deleted.");
+                    "errorMessage",
+                    "Incorrect admin password. Nothing was deleted.");
             return "redirect:/admin/dashboard";
         }
 
-        // PostgreSQL TRUNCATE clears all rows and restarts identity sequences.
-        // If a foreign-key dependency prevents the operation, PostgreSQL rejects it.
-        jdbcTemplate.execute("TRUNCATE TABLE donations RESTART IDENTITY");
+        jdbcTemplate.execute(
+                "TRUNCATE TABLE donations RESTART IDENTITY");
 
         redirectAttributes.addFlashAttribute(
                 "successMessage",
                 "All donation records were deleted and the numeric ID sequence was reset.");
+
         return "redirect:/admin/dashboard";
     }
 
@@ -390,20 +499,30 @@ public class AdminController {
     public String deleteSelectedDonations(
             @RequestParam(name = "ids", required = false) List<Long> ids,
             RedirectAttributes redirectAttributes) {
+
         if (ids == null || ids.isEmpty()) {
-            redirectAttributes.addFlashAttribute("errorMessage", "Select at least one donation.");
+            redirectAttributes.addFlashAttribute(
+                    "errorMessage", "Select at least one donation.");
             return "redirect:/admin/dashboard";
         }
-        List<Donation> selected = donationRepository.findAllById(new HashSet<>(ids));
+
+        List<Donation> selected =
+                donationRepository.findAllById(new HashSet<>(ids));
+
         if (selected.isEmpty()) {
-            redirectAttributes.addFlashAttribute("errorMessage", "No matching donation records were found.");
+            redirectAttributes.addFlashAttribute(
+                    "errorMessage",
+                    "No matching donation records were found.");
             return "redirect:/admin/dashboard";
         }
+
         donationRepository.deleteAll(selected);
-        redirectAttributes.addFlashAttribute("successMessage",
-                "Deleted " + selected.size() + " selected donation record(s).");
+
+        redirectAttributes.addFlashAttribute(
+                "successMessage",
+                "Deleted " + selected.size()
+                        + " selected donation record(s).");
+
         return "redirect:/admin/dashboard";
     }
-
-
 }

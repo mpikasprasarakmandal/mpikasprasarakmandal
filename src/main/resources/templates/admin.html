@@ -694,6 +694,7 @@
             overflow-wrap: anywhere;
         }
 
+        .status[data-status="SENT"],
         .status[data-status="VERIFIED"],
         .status[data-status="SUCCESS"],
         .status[data-status="SUCCESSFUL"],
@@ -1294,6 +1295,7 @@
                     <th>Phone</th>
                     <th>Amount</th>
                     <th>Payment Status</th>
+                    <th>Receipt Email Status</th>
                     <th>Date Recorded</th>
                     <th>Actions</th>
                 </tr>
@@ -1331,6 +1333,18 @@
                               th:text="${donation.paymentStatus}">
                             PENDING
                         </span>
+                    </td>
+
+                    <td>
+                        <span class="status"
+                              th:attr="data-status=${#strings.toUpperCase(donation.receiptEmailStatus ?: 'NOT_SENT')}"
+                              th:text="${donation.receiptEmailStatus ?: 'NOT_SENT'}">
+                            NOT_SENT
+                        </span>
+                        <div th:if="${donation.receiptEmailSentAt != null}"
+                             style="margin-top:5px;font-size:11px;color:#6b7871;"
+                             th:text="${#temporals.format(donation.receiptEmailSentAt, 'dd MMM yyyy, hh:mm a')}">
+                        </div>
                     </td>
 
                     <td th:text="${donation.createdAt != null
@@ -1391,13 +1405,13 @@
                 </tr>
 
                 <tr th:if="${#lists.isEmpty(donations)}" id="emptyRow">
-                    <td colspan="10" class="empty">
+                    <td colspan="11" class="empty">
                         No donation records found.
                     </td>
                 </tr>
 
                 <tr id="noSearchResults" hidden>
-                    <td colspan="10" class="empty">
+                    <td colspan="11" class="empty">
                         No records match your search. Try another keyword.
                     </td>
                 </tr>

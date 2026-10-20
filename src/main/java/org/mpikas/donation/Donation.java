@@ -48,6 +48,13 @@ public class Donation {
     @Column(nullable = false, length = 30)
     private String paymentStatus = "PENDING";
 
+    // Receipt email tracking
+    @Column(name = "receipt_email_status", nullable = false, length = 20)
+    private String receiptEmailStatus = "NOT_SENT";
+
+    @Column(name = "receipt_email_sent_at")
+    private LocalDateTime receiptEmailSentAt;
+
     @Column(nullable = false)
     private LocalDateTime createdAt = LocalDateTime.now();
 
@@ -155,6 +162,22 @@ public class Donation {
 
     public void setPaymentStatus(String paymentStatus) {
         this.paymentStatus = paymentStatus;
+    }
+
+    public String getReceiptEmailStatus() {
+        return receiptEmailStatus;
+    }
+
+    public void setReceiptEmailStatus(String receiptEmailStatus) {
+        this.receiptEmailStatus = receiptEmailStatus;
+    }
+
+    public LocalDateTime getReceiptEmailSentAt() {
+        return receiptEmailSentAt;
+    }
+
+    public void setReceiptEmailSentAt(LocalDateTime receiptEmailSentAt) {
+        this.receiptEmailSentAt = receiptEmailSentAt;
     }
 
     public LocalDateTime getCreatedAt() {
