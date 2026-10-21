@@ -1,4 +1,3 @@
-
 package org.mpikas.donation;
 
 import org.springframework.boot.web.servlet.FilterRegistrationBean;
@@ -85,6 +84,18 @@ public class SecurityConfig {
                         .csrfTokenRepository(
                                 CookieCsrfTokenRepository.withHttpOnlyFalse()
                         )
+                )
+                .exceptionHandling(exceptions -> exceptions
+                        .accessDeniedHandler((request, response, exception) -> {
+                            System.err.println(
+                                    "SECURITY 403: method=" + request.getMethod()
+                                            + ", path=" + request.getRequestURI()
+                                            + ", exception="
+                                            + exception.getClass().getSimpleName()
+                            );
+
+                            response.sendError(403, "Forbidden");
+                        })
                 );
 
         http.addFilterBefore(
