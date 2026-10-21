@@ -10,6 +10,7 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+import org.springframework.security.web.csrf.CsrfTokenRequestAttributeHandler;
 import org.springframework.security.web.csrf.HttpSessionCsrfTokenRepository;
 
 @Configuration
@@ -58,6 +59,12 @@ public class SecurityConfig {
             AdminLoginSuccessHandler successHandler)
             throws Exception {
 
+        // Load the CSRF token eagerly (not lazily during view rendering),
+        // so the session and token exist before the response is committed.
+        CsrfTokenRequestAttributeHandler csrfRequestHandler =
+                new CsrfTokenRequestAttributeHandler();
+        csrfRequestHandler.setCsrfRequestAttributeName(null);
+
         http
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(
@@ -81,9 +88,8 @@ public class SecurityConfig {
                 )
                 .logout(logout -> logout.permitAll())
                 .csrf(csrf -> csrf
-                        .csrfTokenRepository(
-                                new HttpSessionCsrfTokenRepository()
-                        )
+                        .csrfTokenRepository(new HttpSessionCsrfTokenRepository())
+                        .csrfTokenRequestHandler(csrfRequestHandler)
                 )
                 .exceptionHandling(exceptions -> exceptions
                         .accessDeniedHandler((request, response, exception) -> {
